@@ -1,0 +1,15 @@
+{
+  "id": "v19",
+  "label": "Opening v3: curve gallery, a 3D flight along a closed curve through the cards and pictures as you scroll",
+  "motionMap": {
+    "menu": "none",
+    "page-intro-pattern": "none",
+    "header": "none",
+    "page-header-title": "homepage-curve@v1",
+    "grid-container-mosaic-routing": "none",
+    "card-feature": "none",
+    "prompts-footer-section": "none",
+    "footer": "none"
+  },
+  "stagger": "none"
+}

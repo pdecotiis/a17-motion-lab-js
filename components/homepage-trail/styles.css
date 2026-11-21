@@ -1,0 +1,314 @@
+/* The homepage opening as a motion trail (reference: Codrops' Motion Trail Animations, demo 2). The site's interactive dot field fills the window in its
+   dark palette, and as the pointer moves over it, cards and pictures appear along its path and fade (triggers/pointer-trail.ts). */
+.homepage-trail {
+  --window: calc(var(--page-preview-height, 100vh) / var(--page-zoom, 1));
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: var(--window);
+  background: #141414;
+  touch-action: none;
+}
+
+/* The dot field (components/page-intro-pattern/pattern), as wide as the window (a little wider, so it reaches both edges when the component is not centred in
+   it). The wrapper scrolls (overflow: auto) but never has anything to scroll: the field fades itself out as the nearest scrolling box scrolls. */
+.homepage-trail__field {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: max(100%, calc(100vw + 120px));
+  overflow: auto;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: #141414;
+}
+
+.homepage-trail__dots {
+  position: absolute;
+  inset: 0;
+}
+
+.homepage-trail__dots canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The tiles wait, hidden, at the top left; the trail places each one by its centre and plays it. The trail is as wide as the window when the window is wider
+   than the component (the page is 1440px), centred on it, so the tiles reach both edges of a wide window and are never cut at the component's sides */
+.homepage-trail__trail {
+  position: absolute;
+  z-index: 0;   /* its own stacking context: each tile goes on top of the last (the trail raises its z-index), but never over the logo */
+  top: 0;
+  bottom: 0;
+  left: calc(50% - max(50%, 50vw));
+  width: max(100%, 100vw);
+  pointer-events: none;
+}
+
+/* The headline, in the middle of the window, set as the homepage's title is (48px, the heading face), in the page colour on the dark. It sits above the trail,
+   so the tiles pass under it and it stays readable, and lets the pointer through to the component. */
+.homepage-trail__headline {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 48px);
+  margin: 0;
+  transform: translate(-50%, -50%);
+  font-family: var(--heading-family);
+  font-weight: var(--heading-weight);
+  font-size: var(--font-size-48);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-align: center;
+  color: var(--background-default);
+  pointer-events: none;
+}
+
+/* the two lines as the homepage breaks them */
+.homepage-trail__line {
+  display: block;
+}
+
+/* The logo (the menu's, in the page colour), top left, where the menu has it: 24px in */
+.homepage-trail__logo {
+  position: absolute;
+  z-index: 1;
+  top: 24px;
+  left: 24px;
+  display: block;
+  width: 181px;
+  height: 48px;
+}
+
+.homepage-trail__tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200px;
+  height: 267px;   /* 3:4, as the cards and pictures are */
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* What zooms inside the tile: a little bigger than the tile (20px each way, as in the reference), so the zoom never shows an edge */
+.homepage-trail__inner {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% + 20px);
+  height: calc(100% + 20px);
+  will-change: transform, filter;
+}
+
+.homepage-trail__photo {
+  object-fit: cover;
+}
+
+.homepage-trail__card {
+  padding: 26px;   /* the label 16px in from the tile's edge, past the 10px the inner reaches beyond it */
+  color: var(--text-default);
+}
+
+.homepage-trail__label {
+  margin: 0;
+  font-family: var(--heading-family);
+  font-weight: var(--heading-weight);
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.homepage-trail__card--coral { background: #f57853; }        /* each section's primary colour (themes 1, 2 and 3) */
+.homepage-trail__card--periwinkle { background: #8c97f1; }
+.homepage-trail__card--sage { background: #92c482; }
+
+/* A section card's arrow shows only once it has docked in a bento (data-docked), as the homepage bento's cards have one */
+.homepage-trail__arrow {
+  position: absolute;
+  left: 34px;     /* 24px in from the tile's edge, past the 10px the inner reaches beyond it */
+  bottom: 34px;
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.homepage-trail__tile[data-docked] .homepage-trail__arrow {
+  opacity: 1;
+}
+
+/* The bento bloom (version v5) uses the v15 homepage bento's colours: Machine Learning orange, Trading yellow, Technology green with light text */
+.homepage-trail[data-trail-bloom="bento"] .homepage-trail__card--periwinkle { background: #d6de65; }
+.homepage-trail[data-trail-bloom="bento"] .homepage-trail__card--sage { background: var(--background-accent-2); color: var(--text-on-accent-2); }
+.homepage-trail[data-trail-bloom="bento"] .homepage-trail__card--sage .homepage-trail__arrow { filter: invert(1); }
+
+/* With the bento (version v5) the headline moves up, so the bento can sit under it */
+.homepage-trail[data-trail-bloom="bento"] .homepage-trail__headline {
+  top: 112px;
+  transform: translateX(-50%);
+}
+
+/* With the peek bento (v7) or the scroll (v6) the component grows (the trail sets its height), so the headline stays in the middle of the window; with the peek
+   bento Technology's card is the green of the v15 bento and the Figma frame */
+.homepage-trail:is([data-trail-bloom="peek"], [data-trail-scroll]) .homepage-trail__headline { top: calc(var(--window) / 2); }
+.homepage-trail[data-trail-bloom="peek"] .homepage-trail__card--sage { background: var(--background-accent-2); color: var(--text-on-accent-2); }
+.homepage-trail[data-trail-bloom="peek"] .homepage-trail__card--sage .homepage-trail__arrow { filter: invert(1); }
+
+/* With the scroll (v6) the field holds to the window as the page scrolls (sticky, one window tall, taking no room) */
+.homepage-trail[data-trail-scroll] .homepage-trail__field {
+  position: sticky;
+  bottom: auto;
+  left: auto;               /* (on a sticky box left is a limit, not a place: it is centred by its margin instead of left and transform) */
+  height: var(--window);
+  margin-bottom: calc(-1 * var(--window));
+  margin-left: calc((100% - max(100%, calc(100vw + 120px))) / 2);
+  transform: none;
+}
+
+/* The page layer (v6, the Figma storyboard home 24575:20719 on): one window over the page, pinned (sticky) for the whole scene and clipping what is below the window;
+   its cells (slabs) are placed and sized by the trail as the page scrolls. Over everything but nothing takes the pointer. Hidden in the other versions. */
+.homepage-trail__panel,
+.homepage-trail__mark {
+  display: none;
+}
+
+.homepage-trail[data-trail-scroll] .homepage-trail__panel {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: block;
+  height: var(--window);
+  margin-left: calc((100% - max(100%, 100vw)) / 2);
+  width: max(100%, 100vw);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.homepage-trail__slab {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 24px;
+  will-change: transform, width, height;
+}
+
+/* the end: the page's background, over the whole window under the last photo; the trail fades it in */
+.homepage-trail__page {
+  position: absolute;
+  inset: 0;
+  background: var(--background-default);
+  opacity: 0;
+}
+
+.homepage-trail__slab--ml { background: #f57853; color: #141414; }
+.homepage-trail__slab--trading { background: #8c97f1; color: #141414; }
+.homepage-trail__slab--tech { background: var(--background-accent-2); color: var(--text-on-accent-2); }
+/* the last card: the page's colour with a dot pattern like the light dot field's, so when it has grown to fill the window it becomes the page */
+.homepage-trail__slab--white {
+  background-color: var(--background-default);
+  background-image: radial-gradient(circle, rgba(20, 20, 20, 0.14) 1.1px, transparent 1.5px);
+  background-size: 12px 12px;
+}
+
+.homepage-trail__slab img {
+  position: absolute;
+  left: 0;
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+
+/* the cards' small title (the routing card's), and Machine Learning's large title and text once it is the slide (opacity set by the trail) */
+.homepage-trail__slab p {
+  position: absolute;
+  left: 48px;   /* the slides' cards: 48px of padding (the peeking cards' small title: 24px, below) */
+  margin: 0;
+  font-family: var(--heading-family);
+  font-weight: var(--heading-weight);
+  white-space: nowrap;
+}
+
+.homepage-trail__slab-small { top: 24px; left: 24px; font-size: 20px; line-height: 1.4; }
+.homepage-trail__slab-title { top: 48px; font-size: var(--font-size-48); line-height: 1.3; opacity: 0; }   /* (both set by the trail as the slide arrives) */
+.homepage-trail__slab-body { bottom: 48px; font-size: 24px; line-height: 1.4; opacity: 0; }
+
+/* The logo and the headline hold to the window while the scene plays (--trail-hold, the scroll so far, set by the trail); the headline drifts up a little as the
+   layer comes (--trail-lift) and dims (--trail-dim) */
+.homepage-trail[data-trail-scroll] .homepage-trail__logo { display: none; }
+.homepage-trail[data-trail-scroll] .homepage-trail__mark { display: none; }   /* (v6 has no logo once the opening's has gone) */
+.homepage-trail[data-trail-scroll] .homepage-trail__headline {
+  /* held in the middle of the window by the page itself (sticky: no script moving it, so it cannot lag the scroll), in the flow but taking no room (no height:
+     its lines are centred on that line); it drifts up a little (--trail-lift) and dims (--trail-dim) as the cells come, set by the trail */
+  position: sticky;
+  top: calc(var(--window) / 2);
+  left: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: auto;
+  max-width: none;
+  height: 0;
+  transform: none;
+  translate: 0 calc(-1 * var(--trail-lift, 0px));
+  opacity: var(--trail-dim, 1);
+}
+
+/* The opening (v6): the full logo alone in the middle of the window for a beat; its version fades it out, and it rests hidden */
+.homepage-trail__intro {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--window) / 2);
+  left: 50%;
+  width: 199px;    /* 10% bigger than the menu's logo (181 x 48) */
+  height: 53px;
+  translate: -50% -50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The jumping tiles (version v5) fall off the bottom of the window: the trail clips them there */
+.homepage-trail[data-trail-motion="jump"] .homepage-trail__trail {
+  overflow: hidden;
+}
+
+/* What a section card opens into (a bloom): a window, placed and sized by the trail, that opens from the gap beside the card; its picture keeps its size
+   inside it (the trail anchors it on the gap's side), so the window opens over it rather than squeezing it */
+.homepage-trail__cell {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  opacity: 0;
+  will-change: transform, width, height, opacity;
+}
+
+.homepage-trail__cell img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The component view frames every component with 32px of white; this one fills the window, so it takes the frame away */
+.lab-preview:has(> .lab-preview__inner > .homepage-trail) {
+  padding: 0;
+}

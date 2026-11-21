@@ -88,14 +88,6 @@
         "status": "experimental"
       }
     },
-    "440": {
-      "$type": "duration",
-      "$value": "440ms",
-      "$description": "How long an eyebrow's letters take to resolve after its 120ms wait, so wait and scramble total 560ms (Read Next). Specific to that animation; not a duration for a move.",
-      "$extensions": {
-        "status": "experimental"
-      }
-    },
     "360": {
       "$type": "duration",
       "$value": "360ms",
@@ -107,6 +99,14 @@
     "400": {
       "$type": "duration",
       "$value": "400ms",
+      "$extensions": {
+        "status": "experimental"
+      }
+    },
+    "440": {
+      "$type": "duration",
+      "$value": "440ms",
+      "$description": "How long an eyebrow's letters take to resolve after its 120ms wait, so wait and scramble total 560ms (Read Next). Specific to that animation; not a duration for a move.",
       "$extensions": {
         "status": "experimental"
       }
@@ -572,6 +572,30 @@
       "$type": "duration",
       "$value": "2170ms",
       "$description": "A wait, for the page's opening (page version v13): the bento's pagination controls come in 70ms after its last part (2100ms + 70ms). Specific to that animation; not a duration for a move.",
+      "$extensions": {
+        "status": "experimental"
+      }
+    },
+    "2450": {
+      "$type": "duration",
+      "$value": "2450ms",
+      "$description": "A wait, for the homepage trail's opening (homepage-trail v6 and v8): the headline comes in once the circle of pictures has mostly faded. Specific to that animation; not a duration for a move.",
+      "$extensions": {
+        "status": "experimental"
+      }
+    },
+    "2520": {
+      "$type": "duration",
+      "$value": "2520ms",
+      "$description": "A wait, for the homepage trail's opening (homepage-trail v6): the headline's second line scrambles in 70ms after the first (2450ms + 70ms). Specific to that animation; not a duration for a move.",
+      "$extensions": {
+        "status": "experimental"
+      }
+    },
+    "2750": {
+      "$type": "duration",
+      "$value": "2750ms",
+      "$description": "A wait, for the homepage trail's opening (homepage-trail v6 and v8): the section cards come in a beat (300ms) after the headline. Specific to that animation; not a duration for a move.",
       "$extensions": {
         "status": "experimental"
       }

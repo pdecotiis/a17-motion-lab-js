@@ -1,0 +1,184 @@
+/* The homepage opening (reference: the "Jane Street — Homepage" Figma frames). The interactive dot field stays behind the whole storyboard; over it, a stage
+   with four columns of tiles, 350px wide with 8px gaps, edge to edge, and then an empty space where the homepage will go. Columns 2 and 4 start higher, 237px as in the
+   frames, and both rest 160px lower than the frames (277px and 514px, as a share of a 900px window) for more space above them before the scroll. The stage is one window tall; with the scroll-columns trigger on, the scene is that much taller
+   again, so the stage stays put while the columns move (see triggers/scroll-columns.ts). */
+.homepage-storyboard {
+  --window: calc(var(--page-preview-height, 100vh) / var(--page-zoom, 1));
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+}
+
+/* The field holds to the top of the window for the whole storyboard: sticky, one window tall, taking no room (the negative margin) */
+.homepage-storyboard__backdrop {
+  position: sticky;
+  z-index: -1;
+  top: 0;
+  height: var(--window);
+  margin-bottom: calc(-1 * var(--window));
+}
+
+/* Where the homepage will go: one window of the page, empty for now, so the background shows through */
+.homepage-storyboard__homepage {
+  height: var(--window);
+}
+
+.homepage-storyboard[data-scroll-columns] {
+  --window: var(--scroll-columns-window);
+}
+
+.homepage-storyboard__scene {
+  height: var(--window);
+  view-timeline: --homepage-storyboard-scene block;   /* the scroll through the scene: what the columns follow (below) */
+}
+
+.homepage-storyboard[data-scroll-columns] .homepage-storyboard__scene {
+  height: calc(var(--window) + var(--scroll-columns-distance));
+}
+
+.homepage-storyboard__stage {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  height: var(--window);
+}
+
+/* The site's interactive dot field (components/page-intro-pattern/pattern: it starts in any [data-dot-field] and follows the pointer), as wide as the window
+   (or the page, if that is wider), centred on the page. It draws its dark palette while the component is in its 'dark' state, and its own background with it.
+   The wrapper scrolls (overflow: auto) but never has anything to scroll: the field fades itself out as the nearest scrolling box scrolls, which it must not do here. */
+.homepage-storyboard__field {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: max(100%, calc(100vw + 120px));   /* a little wider than the window, so it reaches both edges even when the component is not centred in it (the component view) */
+  overflow: auto;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: #141414;
+}
+
+.homepage-storyboard__dots {
+  position: absolute;
+  inset: 0;
+}
+
+.homepage-storyboard__dots canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The field's "lights" control (1 = dark, 0 = light), whose opacity the field reads on every frame. It starts dark; the scroll-columns trigger fades it to light
+   (and back) when the columns are halfway through their scroll. */
+.homepage-storyboard .homepage-storyboard__lights {   /* (more specific than the pattern component's own rule for this class, which hides it at 0) */
+  opacity: 1;
+}
+
+/* The four columns as one group, 1424px wide (4 x 350 and three 8px gaps), centred on the component whatever its width (the page's 1440, or the narrower box
+   the component view lays it out in): on the page it sits 8px in from each edge, as in the frames */
+.homepage-storyboard__columns {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1424px;
+  transform: translateX(-50%);
+}
+
+.homepage-storyboard__track {
+  position: absolute;
+  left: 0;
+  top: calc(var(--window) * 514 / 900);
+  width: 350px;
+  will-change: transform;
+}
+
+/* The columns move with the scroll on the browser's own scroll timeline, so they stay smooth whatever else the page is doing (the dot field draws on the main
+   thread). Each goes its own --scroll-columns-travel (set by the trigger) along the same curve: a little under the page's speed at first (60%), reaching it at
+   the end (the trigger's pace: 0.75p + 0.25p²), so there is no jolt when the stage lets go. Without scroll timelines the trigger moves them itself. */
+.homepage-storyboard[data-scroll-columns="timeline"] .homepage-storyboard__track {
+  animation: homepage-storyboard-track linear both;
+  animation-timeline: --homepage-storyboard-scene;
+  animation-range: contain 0% contain 100%;
+}
+
+@keyframes homepage-storyboard-track {
+  0% { transform: translateY(0px); }
+  10% { transform: translateY(calc(var(--scroll-columns-travel) * 0.0775)); }
+  20% { transform: translateY(calc(var(--scroll-columns-travel) * 0.16)); }
+  30% { transform: translateY(calc(var(--scroll-columns-travel) * 0.2475)); }
+  40% { transform: translateY(calc(var(--scroll-columns-travel) * 0.34)); }
+  50% { transform: translateY(calc(var(--scroll-columns-travel) * 0.4375)); }
+  60% { transform: translateY(calc(var(--scroll-columns-travel) * 0.54)); }
+  70% { transform: translateY(calc(var(--scroll-columns-travel) * 0.6475)); }
+  80% { transform: translateY(calc(var(--scroll-columns-travel) * 0.76)); }
+  90% { transform: translateY(calc(var(--scroll-columns-travel) * 0.8775)); }
+  100% { transform: translateY(var(--scroll-columns-travel)); }
+}
+
+.homepage-storyboard__track:nth-child(2) { left: 358px; }
+.homepage-storyboard__track:nth-child(3) { left: 716px; }
+.homepage-storyboard__track:nth-child(4) { left: 1074px; }
+
+.homepage-storyboard__track--high {
+  top: calc(var(--window) * 277 / 900);
+}
+
+.homepage-storyboard__column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.homepage-storyboard__tile {
+  display: block;
+  box-sizing: border-box;
+  width: 350px;
+  height: 467px;
+  border-radius: var(--radius-xl);
+}
+
+.homepage-storyboard__photo {
+  object-fit: cover;
+}
+
+.homepage-storyboard__card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 24px;
+  color: var(--text-default);
+}
+
+.homepage-storyboard__label {
+  margin: 0;
+  font-family: var(--heading-family);
+  font-weight: var(--heading-weight);
+  font-size: 26px;
+  line-height: 1.3;
+}
+
+.homepage-storyboard__arrow {
+  align-self: flex-end;
+  width: 16px;
+  height: 16px;
+}
+
+.homepage-storyboard__card--orange { background: #f57853; }
+.homepage-storyboard__card--plum { background: #5d386b; color: var(--background-default); }
+.homepage-storyboard__card--lilac { background: #cb7ed7; }
+.homepage-storyboard__card--green { background: #2e7560; color: var(--background-default); }
+.homepage-storyboard__card--lime { background: #92c482; }
+.homepage-storyboard__card--periwinkle { background: #8c97f1; }
+.homepage-storyboard__card--indigo { background: #544ba3; color: var(--background-default); }
+.homepage-storyboard__card--yellow { background: #d6de65; }
+
+/* The component view frames every component with 32px of white; this one is a full-bleed stage, so it takes the frame away (as the pattern component does with its slot on a page) */
+.lab-preview:has(> .lab-preview__inner > .homepage-storyboard) {
+  padding: 0;
+}

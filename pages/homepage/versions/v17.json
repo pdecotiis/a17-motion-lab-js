@@ -1,0 +1,15 @@
+{
+  "id": "v17",
+  "label": "Opening storyboard: the card columns rise in, then move up together as you scroll; halfway, the page goes from dark to light",
+  "motionMap": {
+    "menu": "none",
+    "page-intro-pattern": "none",
+    "header": "none",
+    "page-header-title": "homepage-storyboard@v1",
+    "grid-container-mosaic-routing": "none",
+    "card-feature": "none",
+    "prompts-footer-section": "none",
+    "footer": "none"
+  },
+  "stagger": "none"
+}

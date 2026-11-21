@@ -13,9 +13,24 @@ const originals = new WeakMap<HTMLElement, string>();
 const tweens = new WeakMap<HTMLElement, gsap.core.Tween>();
 let frame = 0;
 
+// the label keeps the width of its real text while it scrambles, so the letters changing (each a different width) never move it or what is around it: a line
+// that is centred stays put, its letters resolving in place from the left
+function holdWidth(el: HTMLElement): void {
+  const width = el.offsetWidth;   // (its own pixels: not scaled by an entrance or the lab's zoom)
+  if (!width) return;
+  const cs = getComputedStyle(el);
+  if (cs.display === 'inline') el.style.display = 'inline-block';
+  el.style.width = `${Math.ceil(width)}px`;
+  el.style.whiteSpace = 'nowrap';
+  el.style.overflow = 'visible';
+  el.style.textAlign = 'left';
+  const parent = el.parentElement ? getComputedStyle(el.parentElement) : null;
+  if (parent && (parent.textAlign === 'center' || parent.alignItems === 'center') && cs.display !== 'inline') { el.style.marginLeft = 'auto'; el.style.marginRight = 'auto'; }
+}
 function tweenOf(el: HTMLElement): gsap.core.Tween {
   let t = tweens.get(el);
   if (!t) {
+    holdWidth(el);
     originals.set(el, el.textContent ?? '');
     t = gsap.to(el, { scrambleText: { text: '{original}', chars: 'lowerCase' }, duration: 0.56, ease: 'none', paused: true });
     tweens.set(el, t);

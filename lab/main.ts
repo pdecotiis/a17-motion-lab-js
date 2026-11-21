@@ -928,7 +928,8 @@ function lockElementsDuringEntrance(el: HTMLElement, version: MotionVersion): vo
   players.forEach(p => p.setLocked(true));
   // The entrance starts a few frames from now (the component's states reset first, and a stagger or delay is part of the animation): wait until
   // nothing inside the component is running or about to run, then let go.
-  const busy = (): boolean => el.getAnimations({ subtree: true }).some(a => a.playState === 'running');
+  // (only animations on the clock: one on a scroll timeline is "running" for as long as it exists)
+  const busy = (): boolean => el.getAnimations({ subtree: true }).some(a => a.playState === 'running' && a.timeline instanceof DocumentTimeline);
   void new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => r())))).then(async () => {
     const until = performance.now() + 15000;
     while (busy() && performance.now() < until && elementRuns.get(el) === run) await new Promise(r => window.setTimeout(r, 50));

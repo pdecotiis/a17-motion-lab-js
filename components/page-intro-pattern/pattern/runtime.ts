@@ -135,8 +135,12 @@ export function runDotField(container: HTMLElement): (() => void) | null {
   const noise = load(615644)['noise3D'];
   const { algo, style, sc, algoParams, styleParams } = field;
   const reduced = reducedMotion();
+  const lean = container.hasAttribute('data-dot-field-lean');
+  // a field marked data-dot-field-still does not move: its clock stands still and it ignores the pointer and clicks (it still redraws now and then, to follow the page's dark or light)
+  const still = container.hasAttribute('data-dot-field-still');
   let size = { w: 0, h: 0 }, algoState: unknown = null, styleState: unknown = null, key = '', last: number | null = null, clock = 0, frame = 0, previous = 0;
-  let faded = false;   // scrolled far enough that the pattern is gone: nothing is drawn
+  let faded = false;
+  let lastLightsTime: CSSNumberish | null = null;   // a still field: where its lights' animation was at the last frame   // scrolled far enough that the pattern is gone: nothing is drawn
   let mouse: { x: number; y: number } | null = null, visible = true, clicks: { x: number; y: number; time: number }[] = [];
   // ----- a version of the pattern that opens in the dark (the page's "lights up": the component's states are 'dark', then 'light')
   // One number, `darkness`, runs the whole change from the dark to the light, so the pattern and the page behind it are one thing changing, not two things swapped: it is 1 while the component
@@ -256,11 +260,13 @@ export function runDotField(container: HTMLElement): (() => void) | null {
       ringColours.set(time, accentRgb(ACCENTS[Math.floor(Math.random() * ACCENTS.length)]!));   // one of the page's four accent colours
       clicks.push({ x, y, time });
     }
-    const dt = last === null ? 0 : Math.min(0.1, (now - last) / 1000);
+    const dt = last === null || still ? 0 : Math.min(0.1, (now - last) / 1000);
+    if (still) clicks = [];
     last = now;
     sc.cellSize = siteCellSize();
     clock += dt;
-    const scene = { width: w, height: h, cols, rows, cellSize: cell, mouseX: mouse ? mouse.x : -1, mouseY: mouse ? mouse.y : -1, mouseInCanvas: mouse !== null, hoverEffect: mouse !== null, noise3D: noise, clicks };
+    const pointer = still ? null : mouse;
+    const scene = { width: w, height: h, cols, rows, cellSize: cell, mouseX: pointer ? pointer.x : -1, mouseY: pointer ? pointer.y : -1, mouseInCanvas: pointer !== null, hoverEffect: pointer !== null, noise3D: noise, clicks };
     clicks = [];
     const layout = `${cols}x${rows}x${cell}`;
     if (layout !== key || algoState === null) algoState = algo.init ? algo.init(algoParams, scene) : null;
@@ -284,9 +290,11 @@ export function runDotField(container: HTMLElement): (() => void) | null {
     // the two palettes: the light one (the site's) and the dark one, each drawn on a canvas of its own and crossfaded by `darkness`
     const drawDark = darkness > 0;
     const ctxDark = drawDark ? fit(darkCanvas, w, h) : null;
+    // a field marked data-dot-field-lean skips the light palette while it is hidden (fully dark), for a field as big as a window (the opening storyboard): half the work
+    const drawLight = !(lean && darkness >= 1);
     // the site paints its canvas with the page colour on every frame; the light one is the page's (or the site's dark theme's, on a dark page) and the other is always dark, near-black
     const pageDark = pageIsDark();
-    ctx.fillStyle = pageDark ? DARK_BACKGROUND : LIGHT_BACKGROUND; ctx.clearRect(0, 0, w, h); ctx.fillRect(0, 0, w, h);
+    if (drawLight) { ctx.fillStyle = pageDark ? DARK_BACKGROUND : LIGHT_BACKGROUND; ctx.clearRect(0, 0, w, h); ctx.fillRect(0, 0, w, h); }
     if (ctxDark) { ctxDark.clearRect(0, 0, w, h); ctxDark.fillStyle = LIGHTS_OUT; ctxDark.fillRect(0, 0, w, h); }
     const mainParams = { ...styleParams, dark: pageDark, boost: strengthNow(), ...tintNow() };
     const darkParams = { ...styleParams, dark: true };
@@ -294,11 +302,11 @@ export function runDotField(container: HTMLElement): (() => void) | null {
       for (let c = 0; c < cols; c++) {
         const value = algo.sample(algoState, algoParams, scene, r, c, clock);
         const extra = { state: styleState, r, c, dt, rows, cols, background: pageDark ? DARK_BACKGROUND : LIGHT_BACKGROUND, mouseX: scene.mouseX, mouseY: scene.mouseY, mouseInCanvas: scene.mouseInCanvas, cellSize: cell, t: clock, noise3D: noise };
-        style.drawCell(ctx, c * cell + cell / 2, r * cell + cell / 2, cell, value, mainParams, extra);
+        if (drawLight) style.drawCell(ctx, c * cell + cell / 2, r * cell + cell / 2, cell, value, mainParams, extra);
         if (ctxDark) style.drawCell(ctxDark, c * cell + cell / 2, r * cell + cell / 2, cell, value, darkParams, { ...extra, background: LIGHTS_OUT });
       }
     }
-    if (style.drawFrame) { style.drawFrame(ctx, w, h, mainParams, styleState); if (ctxDark) style.drawFrame(ctxDark, w, h, darkParams, styleState); }
+    if (style.drawFrame) { if (drawLight) style.drawFrame(ctx, w, h, mainParams, styleState); if (ctxDark) style.drawFrame(ctxDark, w, h, darkParams, styleState); }
     canvas!.style.opacity = String(1 - darkness);
     darkCanvas.style.opacity = String(darkness);
     if (veil) veil.style.opacity = String(darkness);
@@ -310,7 +318,10 @@ export function runDotField(container: HTMLElement): (() => void) | null {
   function loop(time: number): void {
     frame = 0;
     if (!visible || !container.isConnected) return;
-    if (!document.hidden && !faded && time - previous >= FRAME) { previous = time; draw(); }
+    // a still field redraws now and then, but every frame while its lights are changing (an animation on them that is running, or scrubbed to a new time)
+    const lightsTime = lights?.getAnimations()[0]?.currentTime ?? null, changing = lightsTime !== lastLightsTime;
+    lastLightsTime = lightsTime;
+    if (!document.hidden && !faded && time - previous >= (still && !changing ? 500 : FRAME)) { previous = time; draw(); }
     frame = requestAnimationFrame(loop);
   }
 

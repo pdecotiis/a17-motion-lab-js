@@ -30,7 +30,8 @@ export function cssHandle(target: Element, anim: Animation): PlayHandle {
     set speed(v: number) { anim.playbackRate = v; },
     get time() { return Number(anim.currentTime ?? 0) / 1000; },
     set time(v: number) { anim.currentTime = v * 1000; },
-    get finished() { return anim.playState === 'finished'; },
+    // a cancelled animation (the entrance let go of so the states can move the element) is over too, or a page's scroll lock would wait on it forever
+    get finished() { return anim.playState === 'finished' || anim.playState === 'idle'; },
     done: anim.finished.then(() => undefined, () => undefined),
     cancel() { anim.cancel(); },
   };
