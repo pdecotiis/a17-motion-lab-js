@@ -7,7 +7,7 @@ import type { MotionVersion } from '../../../lab/lib/types.js';
 // header wait for it (see the page version that uses it).
 export const v3: MotionVersion = {
   id: 'v3',
-  label: 'Lights up: dots fade in on the dark, a beat, then an orange ring and the page lifts to light',
+  label: 'Lights up, orange ring',
   model: { model: 'tween', duration: 'duration.560', easing: 'easing.expressive-entrance' },
   keyframes: [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 1 }],
   layers: {

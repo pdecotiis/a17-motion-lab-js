@@ -1,6 +1,6 @@
 {
   "id": "v13",
-  "label": "Opening with the three-arrangement bento: logo, title, white, then the page staggers in (header, nav, bento parts, controls)",
+  "label": "Three-arrangement bento opening",
   "motionMap": {
     "menu": "v10",
     "page-intro-pattern": "v7",

@@ -8,7 +8,7 @@ import { v9 } from './v9.js';
 export const v7: MotionVersion = {
   ...v9,
   id: 'v7',
-  label: 'White opening: cards after the header and nav, then the pictures open, then the controls',
+  label: 'White opening, staggered',
   model: { model: 'tween', duration: 'duration.100', easing: 'easing.productive-entrance', delay: 'duration.1160' },
   layers: { o0: { preset: 'card', delay: 'duration.1160' }, y1: { preset: 'card', delay: 'duration.1230' }, g2: { preset: 'card', delay: 'duration.1300' } },
   forkedFrom: 'v6',

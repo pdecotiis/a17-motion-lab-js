@@ -1,6 +1,6 @@
 {
   "id": "v9",
-  "label": "Lights up: dark opening, then the sequence",
+  "label": "Lights up",
   "motionMap": {
     "menu": "v6",
     "page-intro-pattern": "v3",

@@ -4,7 +4,7 @@ import type { MotionVersion } from '../../../lab/lib/types.js';
 // frame), the second a beat after the first. The header itself only fades in, quickly, so the buttons are the motion.
 export const v2: MotionVersion = {
   id: 'v2',
-  label: 'Buttons with the button preset',
+  label: 'Button preset',
   model: { model: 'tween', duration: 'duration.100', easing: 'easing.productive-entrance' },
   keyframes: [{ opacity: 0, offset: 0 }, { opacity: 1, offset: 1 }],
   layers: {

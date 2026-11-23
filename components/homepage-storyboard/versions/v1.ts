@@ -17,7 +17,7 @@ const STILL = { model: 'tween' as const, duration: 'duration.220', easing: 'easi
 
 export const v1: MotionVersion = {
   id: 'v1',
-  label: 'Opening: the columns rise in with the cards staggered, then move up together as you scroll; halfway, the page goes from dark to light',
+  label: 'Storyboard columns',
   model: { model: 'tween', duration: 'duration.100', easing: 'easing.productive-entrance' },
   keyframes: [{ opacity: '{opacity.100}', offset: 0 }, { opacity: '{opacity.100}', offset: 1 }],
   layers: {

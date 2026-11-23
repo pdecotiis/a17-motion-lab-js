@@ -9,7 +9,7 @@ const BUTTON_IN = [{ opacity: 0, transform: 'translateY(-{distance.12}) scale({s
 export const v9: MotionVersion = {
   ...v4,
   id: 'v9',
-  label: 'Opening: comes in with the page going to white',
+  label: 'With the page',
   // the header itself does not move: its two buttons do, one after the other (a stagger of 15ms): each scales up from 95%, fades in and moves down 12px into place (400ms on expressive-entrance)
   model: { model: 'tween', duration: 'duration.100', easing: 'easing.productive-entrance' },
   keyframes: [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 1 }],

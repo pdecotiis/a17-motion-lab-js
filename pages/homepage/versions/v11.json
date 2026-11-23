@@ -1,6 +1,6 @@
 {
   "id": "v11",
-  "label": "Opening: logo, title, then the page goes white with the header, nav and bento cards coming in together, then the pictures open and the controls come in",
+  "label": "White opening, all together",
   "motionMap": {
     "menu": "v11",
     "page-intro-pattern": "v5",

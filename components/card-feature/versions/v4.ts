@@ -17,7 +17,7 @@ const at = (delay?: string) => ({ model: { ...STD, ...(delay ? { delay } : {}) }
 
 export const v4: MotionVersion = {
   id: 'v4',
-  label: 'Approved storytelling card: rise in, eyebrow at 220ms, hover and press',
+  label: 'Approved storytelling card',
   model: STD,
   keyframes: IN,
   layers: {

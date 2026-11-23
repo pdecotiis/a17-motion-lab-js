@@ -1,6 +1,6 @@
 {
   "id": "v14",
-  "label": "White opening: the pattern starts strong in the accent colour and settles to grey; full logo, title, header and nav, bento",
+  "label": "Accent pattern opening",
   "motionMap": {
     "menu": "v9",
     "page-intro-pattern": "v8",

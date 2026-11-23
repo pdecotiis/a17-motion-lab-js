@@ -1784,6 +1784,10 @@ function renderPageView(params: URLSearchParams): void {
     slots: Map<string, PageSlot>;
     map: () => MotionMap;
     choice: () => string;
+    /** A section that holds the page (see holderOf): the other sections wait, hidden, each start kept here until it lets them go. Null when nothing holds. */
+    held?: { holder: string; starts: (() => void)[] } | null;
+    /** Stops listening for the holder's release (a replay starts over). */
+    stopHold?: () => void;
   }
   const columns: PageColumn[] = [];
   pageObserver?.disconnect();
@@ -1876,6 +1880,18 @@ function renderPageView(params: URLSearchParams): void {
     else wrapper.innerHTML = getMarkup(shown.component);
     if (replace) replace.replaceWith(wrapper); else column.grid.appendChild(wrapper);
     if (shown === null) { column.slots.set(pc.id, { wrapper, observer: null }); return; }
+    // held by another section (the page's opening is that section's): wait, hidden, laid out as it will be, and start (play, or wait for scroll) once it lets go
+    if (column.held && column.held.holder !== pc.id) {
+      wrapper.classList.add('lab-page-item--held');
+      column.slots.set(pc.id, { wrapper, observer: null });
+      column.held.starts.push(() => { wrapper.classList.remove('lab-page-item--held'); startSection(column, pc, index, opening, wrapper, shown); });
+      return;
+    }
+    startSection(column, pc, index, opening, wrapper, shown);
+  }
+
+  // A section's motion, once its markup is in: a version that plays on load starts now; one with an in-view trigger waits (hidden) for the window.
+  function startSection(column: PageColumn, pc: PageComponent, index: number, opening: boolean, wrapper: HTMLElement, shown: { component: string; version: MotionVersion }): void {
 
     const target =
       wrapper.querySelector<HTMLElement>('[data-motion-target]') ??
@@ -1925,12 +1941,33 @@ function renderPageView(params: URLSearchParams): void {
     onViewLeave(() => observer.disconnect());
   }
 
+  // The section that holds the page, if one does: the first whose version has a trigger with `holdPage: true` (a project trigger that plays the page's opening
+  // and lets the rest of the page in when it is done, by sending `lab:release-page`).
+  function holderOf(column: PageColumn): string | null {
+    for (const pc of pageConfig.components) {
+      const shown = slotShows(pc, column.map()[pc.id]);
+      const triggers = (shown?.version.interaction?.triggers ?? []) as { holdPage?: unknown }[];
+      if (triggers.some(t => t.holdPage === true)) return pc.id;
+    }
+    return null;
+  }
+
   // Starts the page over: scrolled back to the top, every section back to where it waits or plays.
   function playColumn(column: PageColumn): void {
     column.slots.forEach(s => s.observer?.disconnect());
     column.slots.clear();
     column.anims.clear();
     column.grid.innerHTML = '';
+    // A section whose version has a trigger with `holdPage: true` holds the page: the other sections wait, hidden, until it sends `lab:release-page` (a bubbling
+    // event from inside it), and then start as the page would have opened (their own delays from that moment). The page's own opening is that section's.
+    column.stopHold?.();
+    const holder = holderOf(column);
+    column.held = holder ? { holder, starts: [] } : null;
+    if (holder) {
+      const release = (): void => { const held = column.held; column.held = null; held?.starts.forEach(start => start()); };
+      column.grid.addEventListener('lab:release-page', release, { once: true });
+      column.stopHold = () => column.grid.removeEventListener('lab:release-page', release);
+    }
     pageConfig.components.forEach((pc, i) => mountSection(column, pc, i, true));
     column.viewport.scrollTop = 0;
     if (pageConfig.lockScroll) lockScrollWhileOpening(column);

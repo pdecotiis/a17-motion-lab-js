@@ -8,7 +8,7 @@ import { v1 } from './v1.js';
 // three pictures (the v15 bento's) come out and drop, in front of the cards, into the gap under each, then open downward from it, as the morph bento's cells open from a gap:
 // the bento, under the window, each card above its picture. The component grows by the bento's height so the page can be scrolled to it (a scroll animation comes
 // later). The trail goes on after.
-const base = forkVersion(v1, 'v7', 'Two sweeps: the cards drop into a row at the bottom, then the pictures open the bento below');
+const base = forkVersion(v1, 'v7', 'Two sweeps, peek row');
 export const v7: MotionVersion = {
   ...base,
   interaction: {

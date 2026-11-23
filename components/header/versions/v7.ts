@@ -8,7 +8,7 @@ import { v4 } from './v4.js';
 export const v7: MotionVersion = {
   ...v4,
   id: 'v7',
-  label: 'Opening v13: the buttons rise, scale and fade in first (1820ms)',
+  label: 'Opening v13 buttons',
   model: { model: 'tween', duration: 'duration.100', easing: 'easing.productive-entrance' },
   keyframes: [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 1 }],
   layers: {

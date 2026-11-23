@@ -221,6 +221,11 @@
   background-image: radial-gradient(circle, rgba(20, 20, 20, 0.14) 1.1px, transparent 1.5px);
   background-size: 12px 12px;
 }
+/* `accentEnd` (v10): over the white card, an accent pattern that fades to it as the card grows (opacity set by the trail); without it the card is plain white */
+.homepage-trail__slab--white img { display: none; height: 100%; }
+.homepage-trail[data-trail-accent-end] .homepage-trail__slab--white img { display: block; }
+/* under the pattern, the pattern's flat colour (--trail-end-colour), which the card is as it grows, fading to white (--trail-end-flat, set by the trail) */
+.homepage-trail[data-trail-accent-end] .homepage-trail__slab--white::before { content: ""; position: absolute; inset: 0; background: var(--trail-end-colour, transparent); opacity: var(--trail-end-flat, 1); }
 
 .homepage-trail__slab img {
   position: absolute;
@@ -240,7 +245,8 @@
   white-space: nowrap;
 }
 
-.homepage-trail__slab-small { top: 24px; left: 24px; font-size: 20px; line-height: 1.4; }
+/* the peeking or full-screen cards' small title: 24px in from the card's edges (more specific than the slides' 48px above) */
+.homepage-trail__slab .homepage-trail__slab-small { top: 24px; left: 24px; right: 24px; font-size: 20px; line-height: 1.4; }
 .homepage-trail__slab-title { top: 48px; font-size: var(--font-size-48); line-height: 1.3; opacity: 0; }   /* (both set by the trail as the slide arrives) */
 .homepage-trail__slab-body { bottom: 48px; font-size: 24px; line-height: 1.4; opacity: 0; }
 
@@ -272,8 +278,8 @@
   z-index: 1;
   top: calc(var(--window) / 2);
   left: 50%;
-  width: 199px;    /* 10% bigger than the menu's logo (181 x 48) */
-  height: 53px;
+  width: 219px;    /* about 21% bigger than the menu's logo (181 x 48): 10% bigger, twice */
+  height: 58px;
   translate: -50% -50%;
   opacity: 0;
   pointer-events: none;
@@ -312,3 +318,55 @@
 .lab-preview:has(> .lab-preview__inner > .homepage-trail) {
   padding: 0;
 }
+
+/* The panel (v9, on a page: homepage page version v20). The trail is the page's opening and its background: its slot is held to the top of the page window
+   (sticky, zero tall, behind the sections: the page's other sections are held, hidden, until the panel has filled the window), and the trail covers the page's
+   whole width (--trail-left and --trail-width, set by the trail: the menu's column too) and the window's height. */
+.lab-page-item:has(> .homepage-trail[data-trail-panel]) { position: sticky; top: 0; height: 0; z-index: -1; }
+.lab-page-item > .homepage-trail[data-trail-panel] { position: absolute; top: 0; left: var(--trail-left, 0px); width: var(--trail-width, 100%); }
+/* the bento scroll as the page's opening (v10 with `holdPage`, homepage page version v19): the same, its scroll the page's own until the white card hands over */
+.lab-page-item:has(> .homepage-trail[data-trail-over]) { position: sticky; top: 0; height: 0; z-index: -1; }
+.lab-page-item > .homepage-trail[data-trail-over] { position: absolute; top: 0; left: var(--trail-left, 0px); width: var(--trail-width, 100%); }
+/* the sections' roots are see-through over it, so the dot field (gone light) is the homepage's background */
+.lab-page-grid:has(.homepage-trail:is([data-trail-panel], [data-trail-over])) [data-motion-target]:not(.homepage-trail) { background: transparent; }
+/* the white panel: placed and sized by the trail as the page scrolls */
+.homepage-trail[data-trail-panel] .homepage-trail__panel { position: absolute; z-index: 2; inset: 0; display: block; overflow: hidden; pointer-events: none; }
+.homepage-trail[data-trail-panel] .homepage-trail__slab { display: none; }
+.homepage-trail[data-trail-panel] .homepage-trail__page { inset: auto; opacity: 1; }
+/* the headline and the logo lift (--trail-lift) and fade (--trail-dim) as the panel comes; placed with translate, so the opening's presets can move them with transform */
+.homepage-trail[data-trail-panel] .homepage-trail__headline {
+  transform: none;
+  translate: -50% calc(-50% - var(--trail-lift, 0px));
+  opacity: var(--trail-dim, 1);
+}
+.homepage-trail[data-trail-panel] .homepage-trail__logo { translate: 0 calc(-1 * var(--trail-lift, 0px)); opacity: var(--trail-dim, 1); }
+/* once the page is let in, the opening's words and pictures are gone */
+.homepage-trail[data-trail-released] :is(.homepage-trail__headline, .homepage-trail__logo, .homepage-trail__trail, .homepage-trail__intro) { visibility: hidden; }
+
+/* `full` (v10): the headline rests hidden behind the full-window bento; its version fades it in and out before the cards come */
+.homepage-trail[data-trail-full] .homepage-trail__headline { opacity: 0; }
+/* `headline: false`: no headline */
+.homepage-trail[data-trail-no-headline] .homepage-trail__headline { display: none; }
+/* `cardTitles` (v10): the first cards are the homepage bento's cards: the title at heading 6 (22px, 130%) and the arrow at the bottom,
+   both 24px in; the arrow is the card's text colour (a mask of the arrow), so it is light on a dark card. Hidden in the other versions. */
+.homepage-trail__slab-circle { display: none; }
+.homepage-trail[data-trail-card-titles] .homepage-trail__slab .homepage-trail__slab-small { font-size: 22px; line-height: 1.3; white-space: normal; }
+/* the routing cards' arrow (the homepage bentos' button icon: a 24px icon, the arrow drawn 14px inside it) in a 48px circle the card preset tints on hover and press */
+.homepage-trail[data-trail-card-titles] .homepage-trail__slab-circle { position: absolute; left: 12px; bottom: 12px; display: block; box-sizing: content-box; width: 24px; height: 24px; padding: 12px; border-radius: 50%; }
+.homepage-trail[data-trail-card-titles] .homepage-trail__slab-arrow {
+  display: block;
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: url("assets/arrow-routing.svg") center / 24px 24px no-repeat;
+  mask: url("assets/arrow-routing.svg") center / 24px 24px no-repeat;
+}
+/* a colour card's face: its colour and words, filling the card; with `cardTitles` it carries the colour (the trail puts it there) and answers the pointer with the card
+   element preset (hover and press: v10's `elements`), until the page scrolls down */
+.homepage-trail__slab-face { position: absolute; inset: 0; border-radius: inherit; }
+.homepage-trail[data-trail-card-titles] :is(.homepage-trail__slab--ml, .homepage-trail__slab--trading, .homepage-trail__slab--tech) { background: transparent; overflow: visible; }
+.homepage-trail[data-trail-card-titles] .homepage-trail__slab--ml .homepage-trail__slab-face { background: #f57853; color: #141414; }
+.homepage-trail[data-trail-card-titles] .homepage-trail__slab--trading .homepage-trail__slab-face { background: #8c97f1; color: #141414; }
+.homepage-trail[data-trail-card-titles] .homepage-trail__slab--tech .homepage-trail__slab-face { background: var(--background-accent-2); color: var(--text-on-accent-2); }
+.homepage-trail[data-trail-card-titles] .homepage-trail__slab-face { overflow: hidden; }
+.homepage-trail[data-trail-card-titles]:not([data-trail-scrolled]) .homepage-trail__slab-face { pointer-events: auto; cursor: pointer; }

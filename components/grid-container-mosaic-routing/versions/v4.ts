@@ -43,7 +43,7 @@ for (const open of STATES) {
 
 export const v4: MotionVersion = {
   id: 'v4',
-  label: 'Tabs: bars switch the bento',
+  label: 'Tab bars',
   interaction: {
     initial: 'default',
     states: Object.fromEntries(STATES.map(s => [s, {}])),

@@ -15,7 +15,7 @@ const RING = (to: number, end: number) => ({
 export const v6: MotionVersion = {
   ...v2,
   id: 'v6',
-  label: 'Logo unlocks on the dark, rows come in last',
+  label: 'Logo unlocks, rows last',
   layers: {
     'logo-mark': {
       model: { model: 'tween', duration: 'duration.800', easing: 'easing.expressive-standard', delay: 'duration.800' },

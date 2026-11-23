@@ -1,6 +1,6 @@
 {
   "id": "v1",
-  "label": "Opening: bento fullscreen, three scenes, then the page settles",
+  "label": "Fullscreen bento opening",
   "motionMap": {
     "menu": "v3",
     "page-intro-pattern": "v1",

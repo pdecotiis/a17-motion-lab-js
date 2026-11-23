@@ -1,6 +1,6 @@
 {
   "id": "v12",
-  "label": "White opening: full logo, title, then header and nav, bento cards, pictures open, controls",
+  "label": "White opening, staggered",
   "motionMap": {
     "menu": "v9",
     "page-intro-pattern": "v6",

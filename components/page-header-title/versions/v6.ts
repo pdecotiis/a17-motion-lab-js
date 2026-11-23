@@ -8,7 +8,7 @@ const LIGHTS = { model: 'tween' as const, duration: 'duration.560', easing: 'eas
 
 export const v6: MotionVersion = {
   id: 'v6',
-  label: 'Opening: title line by line, white on the dark, then dark on the white',
+  label: 'Lines, dark to white',
   model: { model: 'tween', duration: 'duration.100', easing: 'easing.productive-entrance' },
   keyframes: [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 1 }],
   layers: {

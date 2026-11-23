@@ -55,7 +55,7 @@ const timing = (n: string) => n === 'default'
 
 export const v2: MotionVersion = {
   id: 'v2',
-  label: 'Morph: cells share the space',
+  label: 'Morph, shared space',
   interaction: {
     initial: 'default',
     states: Object.fromEntries(names.map(n => [n, {}])),

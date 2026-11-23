@@ -4,7 +4,7 @@ import type { MotionVersion } from '../../../lab/lib/types.js';
 // focus as it rises: it starts 32px low and transparent and settles over 560ms on the expressive entrance.
 export const v3: MotionVersion = {
   id: 'v3',
-  label: 'Rises after the pattern (400ms in)',
+  label: 'After the pattern',
   model: { model: 'tween', duration: 'duration.560', easing: 'easing.expressive-entrance', delay: 'duration.400' },
   keyframes: [
     { opacity: 0, transform: 'translateY({distance.32})', offset: 0 },

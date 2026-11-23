@@ -9,7 +9,7 @@ import { v6 } from './v6.js';
 export const v8: MotionVersion = {
   ...v6,
   id: 'v8',
-  label: 'White opening: the pattern starts strong in an accent colour (a new one each time) and settles to grey',
+  label: 'Accent pattern settles',
   layers: {
     ...v6.layers,
     tint: {

@@ -465,6 +465,8 @@ html, body {
 .lab-page-stage--fit .lab-page-viewport { width: auto; }
 /* A section whose motion plays when it scrolls in is hidden until then; its own motion starts as it appears. */
 .lab-page-item--waiting { visibility: hidden; }
+/* a section held by another (the page's opening is that section's; see holderOf in main.ts): laid out as it will be, hidden until it is let go */
+.lab-page-item--held { visibility: hidden; }
 /* A slot left out of this page version: nothing is shown there. */
 .lab-page-item--left-out { display: none; }
 /* The page lays out at its own width (set in the lab). */

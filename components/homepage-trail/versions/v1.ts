@@ -9,7 +9,7 @@ const STILL = { model: 'tween' as const, duration: 'duration.220', easing: 'easi
 
 export const v1: MotionVersion = {
   id: 'v1',
-  label: 'Motion trail: cards and pictures follow the pointer over the dark pattern',
+  label: 'Motion trail',
   model: { model: 'tween', duration: 'duration.100', easing: 'easing.productive-entrance' },
   keyframes: [{ opacity: '{opacity.100}', offset: 0 }, { opacity: '{opacity.100}', offset: 1 }],
   // the states only carry the trail; the resting one is 'dark' because the dot field draws its dark palette while the component is in a state of that name

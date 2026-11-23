@@ -15,7 +15,7 @@ const RISE = { model: 'tween' as const, duration: 'duration.140', easing: 'easin
 
 export const v2: MotionVersion = {
   id: 'v2',
-  label: 'Rise in, collapse to the mark',
+  label: 'Collapse to the mark',
   // The sidebar itself stays put; the rows come in.
   model: { ...RISE, delay: '0ms' },
   keyframes: [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 1 }],

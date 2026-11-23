@@ -29,7 +29,7 @@ const hoverLayers = Object.fromEntries(ROWS.flatMap(n => [
 
 export const v5: MotionVersion = {
   id: 'v5',
-  label: 'Read-more block with row hover: the arrow button swaps out left, the accent one in from the right',
+  label: 'Read-more row hover',
   model: { model: 'tween', duration: 'duration.100', easing: 'easing.productive-entrance' },
   keyframes: [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 1 }],
   layers: {

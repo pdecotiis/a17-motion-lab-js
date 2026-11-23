@@ -6,7 +6,7 @@ const FADE = { model: 'tween' as const, duration: 'duration.300', easing: 'easin
 
 export const v4: MotionVersion = {
   id: 'v4',
-  label: 'Scene 1: the dots fade in on the dark (300ms)',
+  label: 'Scene 1: dots',
   model: FADE,
   keyframes: [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 1 }],
   layers: { field: { model: FADE, keyframes: [{ opacity: 0, offset: 0 }, { opacity: 1, offset: 1 }] } },

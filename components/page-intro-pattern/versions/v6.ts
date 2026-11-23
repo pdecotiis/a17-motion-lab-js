@@ -10,7 +10,7 @@ const FADE = { model: 'tween' as const, duration: 'duration.300', easing: 'easin
 
 export const v6: MotionVersion = {
   id: 'v6',
-  label: 'White opening: the pattern starts strong (35%) and settles as the page comes in',
+  label: 'Strong pattern settles',
   model: FADE,
   keyframes: [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 1 }],
   layers: {

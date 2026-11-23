@@ -13,7 +13,7 @@ const STILL = { model: 'tween' as const, duration: 'duration.220', easing: 'easi
 
 export const v1: MotionVersion = {
   id: 'v1',
-  label: 'Curve gallery: a 3D flight along a closed curve through the cards and pictures as you scroll',
+  label: '3D curve gallery',
   model: { model: 'tween', duration: 'duration.100', easing: 'easing.productive-entrance' },
   keyframes: [{ opacity: '{opacity.100}', offset: 0 }, { opacity: '{opacity.100}', offset: 1 }],
   // the section cards hover and press with the card preset (a slight darkening on hover, down to 98% and a little darker on press)

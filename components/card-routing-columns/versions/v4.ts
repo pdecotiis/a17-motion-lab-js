@@ -46,7 +46,7 @@ FOCUS.forEach((f, k) => {
 export const v4: MotionVersion = {
   ...v1,
   id: 'v4',
-  label: 'Four by two, a new arrangement each click',
+  label: 'Four by two',
   layers: {
     'card-1': { preset: 'card' },
     'card-2': { preset: 'card', delay: 'delay.70' },

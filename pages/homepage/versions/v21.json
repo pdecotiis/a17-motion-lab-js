@@ -1,0 +1,15 @@
+{
+  "id": "v21",
+  "label": "3D curve gallery",
+  "motionMap": {
+    "menu": "none",
+    "page-intro-pattern": "none",
+    "header": "none",
+    "page-header-title": "homepage-curve@v1",
+    "grid-container-mosaic-routing": "none",
+    "card-feature": "none",
+    "prompts-footer-section": "none",
+    "footer": "none"
+  },
+  "stagger": "none"
+}

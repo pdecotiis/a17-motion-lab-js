@@ -52,7 +52,7 @@ for (const [name, states] of Object.entries(pictureStates(ALL, PAIR_PICTURE_OF, 
 
 export const v4: MotionVersion = {
   id: 'v4',
-  label: 'Shuffle: the cards go round, one column to the right each time',
+  label: 'Cards go round',
   // the grid fades in quickly and the three colour cards rise in with the card preset, then the pictures open (the interaction's first move)
   model: { model: 'tween', duration: 'duration.100', easing: 'easing.productive-entrance' },
   keyframes: [{ opacity: 0, offset: 0 }, { opacity: 1, offset: 1 }],

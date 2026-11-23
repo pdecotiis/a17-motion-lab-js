@@ -5,7 +5,7 @@ import { v1 } from './v1.js';
 export const v2: MotionVersion = {
   ...v1,
   id: 'v2',
-  label: 'Rises in as it is scrolled to',
+  label: 'Rises in on scroll',
   trigger: { on: 'in-view', threshold: 0.2, once: true },
   forkedFrom: 'v1',
 };

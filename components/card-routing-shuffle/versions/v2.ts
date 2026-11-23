@@ -17,7 +17,7 @@ for (const [name, states] of Object.entries(pictureStates(STATE_ORDER))) layers[
 
 export const v2: MotionVersion = {
   id: 'v2',
-  label: 'Opening: three scenes, then the page settles',
+  label: 'Three scenes opening',
   model: { model: 'tween', duration: 'duration.100', easing: 'easing.productive-entrance' },
   keyframes: [{ opacity: 0, offset: 0 }, { opacity: 1, offset: 1 }],
   interaction: {

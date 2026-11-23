@@ -5,7 +5,7 @@ import { v3 } from './v3.js';
 export const v4: MotionVersion = {
   ...v3,
   id: 'v4',
-  label: 'Comes in last (1200ms in)',
+  label: 'Comes in last',
   model: { model: 'tween', duration: 'duration.100', easing: 'easing.productive-entrance', delay: 'duration.1200' },
   layers: {
     search: { preset: 'button', delay: 'duration.1200' },

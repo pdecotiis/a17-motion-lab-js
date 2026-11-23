@@ -29,7 +29,7 @@ const SPIN = { 'spin-outer': turn(360), 'spin-mid': turn(-720), 'spin-inner': tu
 export const v11: MotionVersion = {
   ...v2,
   id: 'v11',
-  label: 'Opening: the sidebar comes in with the page going to white',
+  label: 'With the page',
   layers: {
     'logo-mark': { preset: 'card' },
     ...SPIN,

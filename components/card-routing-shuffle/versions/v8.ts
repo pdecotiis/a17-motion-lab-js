@@ -55,7 +55,7 @@ const triggers = i6.triggers!.map(t => {
 export const v8: MotionVersion = {
   ...v6,
   id: 'v8',
-  label: 'Fixed columns, four arrangements: the cards move inside their columns',
+  label: 'Fixed columns, four arrangements',
   interaction: { ...i6, layers, triggers, states: each(() => ({})), transitions: Object.fromEntries(Object.entries(i6.transitions!).filter(([k]) => ALL.includes(k))) },
   elements: { ...v6.elements, i1t: 'card' },
   forkedFrom: 'v6',

@@ -55,7 +55,7 @@ const BEAT = [ 'duration.400', 'duration.560', 'duration.560' ] as const;
 export const v5: MotionVersion = {
   ...v1,
   id: 'v5',
-  label: 'Three up, then one at a time',
+  label: 'One at a time',
   // no entrance of its own: the first move, from the closed start to the three, is the entrance (the cells grow in; nothing fades)
   model: undefined as never,
   keyframes: undefined as never,

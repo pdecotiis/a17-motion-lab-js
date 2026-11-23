@@ -1,6 +1,6 @@
 {
   "id": "v1",
-  "label": "Cards in, the middle picture zooms on scroll, then the page",
+  "label": "Middle picture zoom",
   "motionMap": {
     "menu": "v2",
     "page-intro-pattern": "v1",

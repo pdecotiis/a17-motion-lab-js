@@ -28,7 +28,7 @@ const CARDS = ['intro-card', ...FEATURE_CARDS];   // the intro's three cards sha
 
 export const v1: MotionVersion = {
   id: 'v1',
-  label: 'Slideshow: cards squeeze to make room, parts grow and collapse',
+  label: 'Squeeze slideshow',
   // the stage fades in quickly and the three colour cards rise in with the card preset; the intro then plays by itself (the sequence), and the slides follow
   model: { model: 'tween', duration: 'duration.100', easing: 'easing.productive-entrance' },
   keyframes: [{ opacity: 0, offset: 0 }, { opacity: 1, offset: 1 }],

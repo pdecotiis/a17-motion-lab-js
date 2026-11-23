@@ -15,8 +15,8 @@ test.describe('Homepage curve', () => {
     expect(errors).toHaveLength(0);
   });
 
-  test('homepage v19: the scene draws, and the picture changes as the page scrolls while the stage holds', async ({ page }) => {
-    await page.goto('/?view=page&page=homepage&pv=v19');
+  test('homepage v21: the scene draws, and the picture changes as the page scrolls while the stage holds', async ({ page }) => {
+    await page.goto('/?view=page&page=homepage&pv=v21');
     const viewport = page.locator('.lab-page-viewport').first();
     await expect(viewport).not.toHaveCSS('overflow-y', 'hidden');
     const canvas = page.locator('.homepage-curve__canvas canvas');
@@ -30,8 +30,8 @@ test.describe('Homepage curve', () => {
     expect(stageTop).toBe(0);   // and the stage held
   });
 
-  test('homepage v19: the section cards build up, Machine Learning, then Trading beside it, then Technology, as the camera moves through the thirds', async ({ page }) => {
-    await page.goto('/?view=page&page=homepage&pv=v19');
+  test('homepage v21: the section cards build up, Machine Learning, then Trading beside it, then Technology, as the camera moves through the thirds', async ({ page }) => {
+    await page.goto('/?view=page&page=homepage&pv=v21');
     const viewport = page.locator('.lab-page-viewport').first();
     await expect(viewport).not.toHaveCSS('overflow-y', 'hidden');
     // the card that is showing: the one fully in
@@ -50,8 +50,8 @@ test.describe('Homepage curve', () => {
     await expect.poll(showing, { timeout: 8000 }).toEqual(['Machine Learning']);
   });
 
-  test('homepage v19: the section card that is showing hovers and presses with the card preset', async ({ page }) => {
-    await page.goto('/?view=page&page=homepage&pv=v19');
+  test('homepage v21: the section card that is showing hovers and presses with the card preset', async ({ page }) => {
+    await page.goto('/?view=page&page=homepage&pv=v21');
     const viewport = page.locator('.lab-page-viewport').first();
     await expect(viewport).not.toHaveCSS('overflow-y', 'hidden');
     const card = page.locator('.homepage-curve__section[data-active]').first();

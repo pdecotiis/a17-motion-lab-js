@@ -1,11 +1,11 @@
 {
   "id": "v18",
-  "label": "Opening v2: motion trail, cards and pictures follow the pointer over the dark pattern",
+  "label": "Motion trail bento",
   "motionMap": {
     "menu": "none",
     "page-intro-pattern": "none",
     "header": "none",
-    "page-header-title": "homepage-trail@v6",
+    "page-header-title": "homepage-trail@v8",
     "grid-container-mosaic-routing": "none",
     "card-feature": "none",
     "prompts-footer-section": "none",

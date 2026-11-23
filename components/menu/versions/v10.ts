@@ -26,7 +26,7 @@ const SPIN = { 'spin-outer': turn(360), 'spin-mid': turn(-720), 'spin-inner': tu
 export const v10: MotionVersion = {
   ...v2,
   id: 'v10',
-  label: 'Opening v13: the full logo comes in like a card at the start and stays; nav rises in after the header',
+  label: 'Opening v13 logo',
   layers: {
     'logo-mark': { preset: 'card' },
     ...SPIN,

@@ -178,9 +178,9 @@ test.describe('Homepage trail', () => {
     // Technology's slide: Technology at the left, the photo over the indigo pattern at the right
     await scrollTo(3300);
     await expect.poll(() => slab('tech')).toEqual([32, 32, 680, 836]);
-    expect(await slab('photo3')).toEqual([720, 32, 688, 414]);
-    expect(await slab('photo4')).toEqual([720, 454, 336, 414]);   // the laptop and the indigo pattern side by side (the reference frame)
-    expect(await slab('pattern3')).toEqual([1064, 454, 344, 414]);
+    // the right-hand places: the top and the two below it side by side (the reference frame); which is the white card changes on each load
+    const places = [await slab('photo3'), await slab('photo4'), await slab('pattern3')].map(r => r.join(',')).sort();
+    expect(places).toEqual(['1064,454,344,414', '720,32,688,414', '720,454,336,414']);
     expect((await slab('trading'))[2]).toBe(0);
     expect(await opacityOf(page, '[data-slab="tech"] .homepage-trail__slab-title')).toBe(1);
     // the end: the white card grows to fill the whole window, then fades into the dot field, gone light behind it
@@ -198,14 +198,16 @@ test.describe('Homepage trail', () => {
     await expect(page.locator('.homepage-trail[data-trail-scroll]')).toHaveCount(1, { timeout: 15000 });
     // the beat: the full logo, nothing else (the opening's circle of pictures starts 400ms in)
     expect(await opacityOf(page, '.homepage-trail__intro')).toBeGreaterThan(0.9);
-    expect(await opacityOf(page, '.homepage-trail__headline')).toBe(0);
+    expect(await opacityOf(page, '.homepage-trail__line >> nth=0')).toBe(0);
     expect(await opacityOf(page, '[data-slab="ml"]')).toBe(0);
     // the circle the trail draws by itself, just before the headline
     await expect.poll(() => page.locator('[data-motion="tile"]').evaluateAll(els => els.filter(el => parseFloat(getComputedStyle(el).opacity) > 0.01).length), { intervals: [50] }).toBeGreaterThan(2);
-    // then the headline (its letters resolving to the real text) and the cards
-    await expect.poll(() => opacityOf(page, '.homepage-trail__headline'), { timeout: 4000 }).toBe(1);
+    // then the headline line by line (its letters resolving to the real text) and the cards
+    // (caught as the first line comes in: the second is behind it)
+    await expect.poll(async () => { const [a, b] = await page.locator('.homepage-trail__line').evaluateAll(els => els.map(el => parseFloat(getComputedStyle(el).opacity))); return a! > 0.15 && a! < 1 ? b! < a! : 'waiting'; }, { intervals: [16], timeout: 4000 }).toBe(true);
+    await expect.poll(() => opacityOf(page, '.homepage-trail__line >> nth=1'), { timeout: 4000 }).toBe(1);
     await expect.poll(() => opacityOf(page, '[data-slab="tech"]'), { timeout: 4000 }).toBe(1);
-    await expect(page.locator('[data-motion="headline-line-1"]')).toHaveText('We believe deep learning is the');
+    await expect(page.locator('.homepage-trail__line').first()).toHaveText('We believe deep learning is the');
     expect(await opacityOf(page, '.homepage-trail__intro')).toBe(0);
   });
 
@@ -214,8 +216,123 @@ test.describe('Homepage trail', () => {
     await page.goto(withVersion('v8'));
     await expect(page.locator('.homepage-trail[data-trail-scroll]')).toHaveCount(1, { timeout: 15000 });
     await expect.poll(() => opacityOf(page, '.homepage-trail__headline'), { intervals: [50], timeout: 4000 }).toBeGreaterThan(0.05);
-    await expect(page.locator('[data-motion="headline-line-1"]')).toHaveText('We believe deep learning is the');   // already the real text as it appears
+    await expect(page.locator('.homepage-trail__line').first()).toHaveText('We believe deep learning is the');   // already the real text as it appears
     await expect.poll(() => opacityOf(page, '[data-slab="tech"]'), { timeout: 4000 }).toBe(1);
+  });
+
+  test('v6: the bento\'s colours, patterns, photos and the white card\'s place are drawn again on each load', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const look = async () => {
+      await page.goto(withVersion('v6'));
+      await expect(page.locator('.homepage-trail[data-trail-scroll]')).toHaveCount(1, { timeout: 15000 });
+      return page.evaluate(() => {
+        const q = (s: string) => document.querySelector<HTMLElement>(s)!;
+        return [q('[data-slab="ml"]').style.backgroundColor, q('[data-slab="trading"]').style.backgroundColor, q('[data-slab="tech"]').style.backgroundColor,
+          q('[data-slab="pattern"] img').getAttribute('src'), q('[data-slab="photo"] img').getAttribute('src'), q('[data-slab="pattern3"]').style.left].join('|');
+      });
+    };
+    const first = await look();
+    expect(first.split('|').slice(0, 3).every(c => c.startsWith('rgb'))).toBe(true);   // a colour set on each card
+    expect(new Set(first.split('|').slice(0, 3)).size).toBe(3);   // three different colours
+    // by theme: the three cards and the first slide's pattern are theme 1's four colours; Trading's two patterns are theme 2's (the Figma themes)
+    const hue: Record<string, string> = { 1: 'indigo', 2: 'coral', 3: 'periwinkle', 4: 'green', 5: 'coral', 6: 'chartreuse', 7: 'plum', 8: 'sage' };
+    const cardHue: Record<string, string> = { 'rgb(245, 120, 83)': 'coral', 'rgb(140, 151, 241)': 'periwinkle', 'rgb(46, 117, 96)': 'green', 'rgb(214, 222, 101)': 'chartreuse', 'rgb(146, 196, 130)': 'sage', 'rgb(93, 56, 107)': 'plum', 'rgb(84, 75, 163)': 'indigo', 'rgb(203, 126, 215)': 'orchid' };
+    const patternHues = await page.evaluate(() => ['pattern', 'pattern2', 'pattern4'].map(n => /accent-(\d+)/.exec(document.querySelector(`[data-slab="${n}"] img`)!.getAttribute('src')!)![1]));
+    const theme1 = [...first.split('|').slice(0, 3).map(c => cardHue[c]), hue[patternHues[0]!]].sort();
+    expect(theme1).toEqual(['chartreuse', 'coral', 'green', 'periwinkle']);
+    expect(['periwinkle', 'chartreuse', 'plum', 'sage']).toEqual(expect.arrayContaining([hue[patternHues[1]!], hue[patternHues[2]!]]));
+    expect(hue[patternHues[1]!]).not.toBe(hue[patternHues[2]!]);
+    expect([hue[patternHues[1]!], hue[patternHues[2]!]]).not.toContain(cardHue[first.split('|')[0]!]);   // nor the colour of Machine Learning's card, which they pass
+    // Trading and Technology keep their colours on their slides: colours their two themes share
+    expect(['chartreuse', 'periwinkle']).toContain(cardHue[first.split('|')[1]!]);
+    expect(cardHue[first.split('|')[2]!]).toBe('chartreuse');
+    let differs = false;
+    for (let i = 0; i < 4 && !differs; i++) differs = (await look()) !== first;
+    expect(differs).toBe(true);
+    expect(await page.locator('[data-slab="pattern3"]').evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(245, 244, 242)');   // the white card is always white
+  });
+
+  test('page version v20 (trail v9): the homepage waits, hidden, while the white panel comes up; once it fills the window the page goes back to the top and the homepage comes in', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/?view=page&page=homepage&pv=v20&preview=1');
+    await expect(page.locator('.homepage-trail[data-trail-panel]')).toHaveCount(1, { timeout: 15000 });
+    const held = () => page.locator('.lab-page-item--held').count();
+    expect(await held()).toBeGreaterThan(4);   // the menu, the header, the title, the bento and the rest are held by the trail
+    const sheet = () => page.locator('[data-slab="page"]').evaluate(el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width].map(Math.round); });
+    expect((await sheet())[1]).toBeGreaterThanOrEqual(900);   // not seen on load: below the window
+    await page.waitForTimeout(3900);   // the opening plays (the logo, the circle, the headline), then the panel peeks in, and the page's scroll lock lets go
+    expect(await sheet()).toEqual([32, 788, 1376]);   // it peeks along the bottom, 32px from the sides
+    expect(await page.locator('[data-slab="page"]').evaluate(el => getComputedStyle(el).borderBottomLeftRadius)).toBe('0px');   // square at the bottom
+    const scrollTo = (y: number) => page.locator('.lab-page-viewport').evaluate((el, y) => { el.scrollTop = y; }, y);
+    await scrollTo(394);   // half way: half its margins
+    await expect.poll(sheet).toEqual([16, 394, 1408]);   // it rises with the page and widens with it
+    expect(await held()).toBeGreaterThan(4);
+    await scrollTo(900);   // it fills the window: the homepage is let in, from the top
+    await expect.poll(held).toBe(0);
+    // the rest of the fling does not carry the page down: it is held at the top while the homepage comes in
+    await page.mouse.move(720, 450);
+    for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 300); await page.waitForTimeout(60); }
+    expect(await page.locator('.lab-page-viewport').evaluate(el => el.scrollTop)).toBe(0);
+    await expect.poll(() => page.locator('.lab-page-item[data-component-id="header"]').evaluate(el => getComputedStyle(el).visibility)).toBe('visible');
+  });
+
+  test('page version v19 (trail v10): the logo, then the headline, then the three focus areas fill the window one after another; no trail; the scroll forms the slides', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/?view=page&page=homepage&pv=v19&preview=1');
+    await expect(page.locator('.homepage-trail[data-trail-scroll]')).toHaveCount(1, { timeout: 15000 });
+    expect(await opacityOf(page, '.homepage-trail__intro')).toBeGreaterThan(0.9);   // the logo, alone
+    expect(await opacityOf(page, '.homepage-trail__line >> nth=0')).toBeLessThan(0.05);
+    await expect.poll(() => opacityOf(page, '.homepage-trail__line >> nth=1'), { timeout: 4000 }).toBeGreaterThan(0.9);   // then the headline, line by line
+    expect(await page.locator('.homepage-trail__headline [data-scramble]').count()).toBe(0);   // the text preset, no scramble
+    await expect.poll(() => opacityOf(page, '.homepage-trail__headline'), { timeout: 4000 }).toBeLessThan(0.05);   // which goes as the cards come in
+    await page.waitForTimeout(1500);
+    const slab = (name: string) => page.locator(`[data-slab="${name}"]`).evaluate(el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); });
+    // the bento fills the window as the v15 bento: a card a third of the column over a tall photo, then flipped, then as the first (32px from the edges, 8px apart)
+    expect(await slab('ml')).toEqual([32, 32, 453, 276]);
+    expect(await slab('lead1')).toEqual([32, 316, 453, 552]);
+    expect(await slab('lead2')).toEqual([493, 32, 453, 552]);
+    expect(await slab('trading')).toEqual([493, 592, 453, 276]);
+    expect(await slab('tech')).toEqual([955, 32, 453, 276]);
+    expect(await slab('lead3')).toEqual([955, 316, 453, 552]);
+    expect(await opacityOf(page, '[data-slab="ml"] .homepage-trail__slab-small')).toBe(1);
+    // no trail
+    await glide(page, 100, 300, 1300, 340, 40);
+    expect(await page.locator('[data-motion="tile"]').evaluateAll(els => els.filter(el => parseFloat(getComputedStyle(el).opacity) > 0.01).length)).toBe(0);
+    // the scroll forms Machine Learning's slide from there
+    await page.locator('.lab-page-viewport').evaluate(el => { el.scrollTop = 1100; });
+    await expect.poll(() => slab('ml')).toEqual([32, 32, 680, 836]);   // Machine Learning's card has grown down to the whole height
+    expect((await slab('trading'))[2]).toBe(0);
+    expect((await slab('lead1'))[3]).toBe(0);
+  });
+
+  test('v19: once the white card fills the window, the page goes back to the top and the homepage comes in under it', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/?view=page&page=homepage&pv=v19&preview=1');
+    await expect(page.locator('.homepage-trail[data-trail-scroll]')).toHaveCount(1, { timeout: 15000 });
+    await page.waitForTimeout(3300);
+    await page.keyboard.press('r');   // after a replay too (the lab builds the page again: the trail it replaced must not move the page)
+    await page.waitForTimeout(3300);
+    await expect(page.locator('.lab-page-item--held')).not.toHaveCount(0);   // the homepage waits, hidden
+    await page.mouse.move(700, 450);
+    for (let i = 0; i < 80 && !(await page.locator('[data-trail-released]').count()); i++) { await page.mouse.wheel(0, 100); await page.waitForTimeout(40); }
+    await expect(page.locator('[data-trail-released]')).toHaveCount(1);
+    await expect(page.locator('.lab-page-item--held')).toHaveCount(0);
+    expect(await page.locator('.lab-page-viewport').evaluate(el => el.scrollTop)).toBe(0);
+    await expect.poll(() => opacityOf(page, '[data-slab="pattern3"]')).toBeLessThan(0.05);   // the white card fades into the field
+  });
+
+  test('v19: the bento fills the window\'s height, measured again when the window changes', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/?view=page&page=homepage&pv=v19&preview=1');
+    await expect(page.locator('.homepage-trail[data-trail-scroll]')).toHaveCount(1, { timeout: 15000 });
+    await page.waitForTimeout(3300);
+    const ml = () => page.locator('[data-slab="ml"]').evaluate(el => { const r = el.getBoundingClientRect(); return [r.top, r.height].map(Math.round); });
+    const lead = () => page.locator('[data-slab="lead1"]').evaluate(el => { const r = el.getBoundingClientRect(); return Math.round(r.bottom); });
+    expect(await ml()).toEqual([32, 276]);
+    expect(await lead()).toBe(868);
+    await page.setViewportSize({ width: 1440, height: 1100 });
+    await expect.poll(lead).toBe(1068);   // 32px from the bottom of the taller window
+    expect(await ml()).toEqual([32, 343]);   // still a third of the column
   });
 });
 

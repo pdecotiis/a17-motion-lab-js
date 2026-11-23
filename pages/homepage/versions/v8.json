@@ -1,6 +1,6 @@
 {
   "id": "v8",
-  "label": "Sequenced opening: pattern, title, bento, then navigation and header",
+  "label": "Sequenced opening",
   "motionMap": {
     "menu": "v4",
     "page-intro-pattern": "v2",

@@ -14,7 +14,7 @@ const at = (delay?: string) => ({ model: { ...STD, ...(delay ? { delay } : {}) }
 
 export const v4: MotionVersion = {
   id: 'v4',
-  label: 'Approved read-more block: card, then eyebrow and heading, then the rows 120ms apart',
+  label: 'Approved read-more block',
   model: { model: 'tween', duration: 'duration.100', easing: 'easing.productive-entrance' },
   keyframes: [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 1 }],
   layers: {

@@ -1,6 +1,6 @@
 {
   "id": "v17",
-  "label": "Opening storyboard: the card columns rise in, then move up together as you scroll; halfway, the page goes from dark to light",
+  "label": "Storyboard columns",
   "motionMap": {
     "menu": "none",
     "page-intro-pattern": "none",

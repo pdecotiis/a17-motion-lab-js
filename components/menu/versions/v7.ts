@@ -8,7 +8,7 @@ const v2i = v2.interaction!;
 export const v7: MotionVersion = {
   ...v2,
   id: 'v7',
-  label: 'Scene 1: only the logomark, card entrance',
+  label: 'Scene 1: logomark',
   layers: { 'logo-mark': { preset: 'card' } },
   interaction: {
     ...v2i,

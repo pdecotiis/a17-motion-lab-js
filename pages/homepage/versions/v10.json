@@ -1,6 +1,6 @@
 {
   "id": "v10",
-  "label": "Opening, scene 1: dots fade in, logomark enters (everything else left out)",
+  "label": "Scene 1: logomark",
   "motionMap": {
     "menu": "v7",
     "page-intro-pattern": "v4",

@@ -75,7 +75,7 @@ const CONTROL_IN = [{ opacity: 0, transform: 'translateY({distance.12}) scale({s
 
 export const v1: MotionVersion = {
   id: 'v1',
-  label: 'Three arrangements from the frames, each column changing in place: the big picture opens from between the cards',
+  label: 'Three arrangements, in place',
   model: { model: 'tween', duration: 'duration.100', easing: 'easing.productive-entrance' },
   keyframes: [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 1 }],
   layers: {

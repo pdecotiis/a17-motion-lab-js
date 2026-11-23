@@ -1,6 +1,6 @@
 {
   "id": "v15",
-  "label": "Opening v11 with fixed bento columns: Machine Learning, Trading, Technology keep their column",
+  "label": "Fixed bento columns",
   "motionMap": {
     "menu": "v11",
     "page-intro-pattern": "v5",

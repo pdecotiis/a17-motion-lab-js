@@ -5,7 +5,7 @@ import { v2 } from './v2.js';
 export const v4: MotionVersion = {
   ...v2,
   id: 'v4',
-  label: 'Rows come in last (1200ms in)',
+  label: 'Rows last (1200ms)',
   layers: { 'logo-mark': { preset: 'button', delay: 'duration.1200' }, row: { preset: 'button', delay: 'duration.1200', stagger: 'delay.15' } },
   forkedFrom: 'v2',
 };

@@ -28,7 +28,7 @@ const FROM_LEFT = {
 export const v8: MotionVersion = {
   ...v2,
   id: 'v8',
-  label: 'Opening: logomark enters, wordmark and sidebar come in from the left',
+  label: 'Logomark, then sidebar',
   layers: {
     'logo-mark': { preset: 'card' },
     'ring-outer': GO_DARK,

@@ -34,7 +34,7 @@ for (const col of ['col-1', 'col-2', 'col-3']) layers[col] = { states: each(s =>
 export const v3: MotionVersion = {
   ...v1,
   id: 'v3',
-  label: 'Click a picture to rearrange',
+  label: 'Click to rearrange',
   interaction: {
     ...v1.interaction!,
     states: each(() => ({})),

@@ -6,7 +6,7 @@ import { v1 } from './v1.js';
 // pictures settling from 106%) brought into the section cards: each card, as it lands, moves down to a bento along the bottom of the window, a column each in order (Machine Learning,
 // Trading, Technology): the columns already docked narrow to make room, the new one opening from the gap at the right, and its picture opens from the gap
 // under it. Once all three are docked the trail stops: the hover has become the bento. Replay starts it over.
-const base = forkVersion(v1, 'v4', 'Section cards dock into the bento along the bottom');
+const base = forkVersion(v1, 'v4', 'Cards dock below');
 export const v4: MotionVersion = {
   ...base,
   interaction: {

@@ -43,7 +43,7 @@ layers['stage'] = { states: Object.fromEntries(Object.keys(i1.states).map(s => [
 export const v2: MotionVersion = {
   ...v1,
   id: 'v2',
-  label: 'Machine learning to trading goes sideways (cells open from the gap between the columns, one axis only); the other changes go up and down',
+  label: 'Sideways to Trading',
   interaction: { ...i1, layers },
   forkedFrom: 'v1',
 };

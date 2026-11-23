@@ -5,7 +5,7 @@ import { v3 } from './v3.js';
 export const v4: MotionVersion = {
   ...v3,
   id: 'v4',
-  label: 'Rises as the lights come up (800ms in)',
+  label: 'With the lights',
   model: { model: 'tween', duration: 'duration.560', easing: 'easing.expressive-entrance', delay: 'duration.800' },
   forkedFrom: 'v3',
 };

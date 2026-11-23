@@ -9,7 +9,7 @@ const STILL = { model: 'tween' as const, duration: 'duration.220', easing: 'easi
 
 export const v3: MotionVersion = {
   id: 'v3',
-  label: 'Cards in, then the middle picture grows to fill the container on scroll (the rest collapse)',
+  label: 'Middle picture grows',
   model: { model: 'tween', duration: 'duration.100', easing: 'easing.productive-entrance' },
   keyframes: [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 1 }],
   // each card of the page layout, in reading order, with the card preset (a delay is a delay or duration token)

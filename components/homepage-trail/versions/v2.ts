@@ -6,7 +6,7 @@ import { v1 } from './v1.js';
 // pictures settling from 106%) brought into the section cards: each card, as it lands, opens into a small bento where it is: it shortens to the top of its column while its section's
 // pattern opens from the gap below it and its big picture from the gap beside it (the side with room); it holds about a second, then closes back into the card,
 // which shrinks away like a tile.
-const base = forkVersion(v1, 'v2', 'Section cards open into a small bento');
+const base = forkVersion(v1, 'v2', 'Cards open a bento');
 export const v2: MotionVersion = {
   ...base,
   interaction: {

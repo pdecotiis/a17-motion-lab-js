@@ -28,7 +28,7 @@ const layers = {
 export const v12: MotionVersion = {
   ...v8,
   id: 'v12',
-  label: 'Fixed columns with the pagination: arrows, play / pause and bullets; no two cards of one colour',
+  label: 'Fixed columns, pagination',
   model: v11.model,
   layers: v11.layers,
   interaction: { ...i8, hold: i11.hold, layers },

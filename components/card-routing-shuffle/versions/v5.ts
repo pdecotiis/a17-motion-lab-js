@@ -14,7 +14,7 @@ const ORDER = PAIR_ORDER as [string, string, ...string[]];
 export const v5: MotionVersion = {
   ...v4,
   id: 'v5',
-  label: 'Pagination: bullets that fill, arrows and play / pause',
+  label: 'Pagination controls',
   interaction: {
     ...v4.interaction!,
     triggers: [

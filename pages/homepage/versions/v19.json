@@ -1,15 +1,16 @@
 {
   "id": "v19",
-  "label": "Opening v3: curve gallery, a 3D flight along a closed curve through the cards and pictures as you scroll",
+  "label": "Fullscreen bento scroll",
   "motionMap": {
-    "menu": "none",
-    "page-intro-pattern": "none",
-    "header": "none",
-    "page-header-title": "homepage-curve@v1",
-    "grid-container-mosaic-routing": "none",
-    "card-feature": "none",
-    "prompts-footer-section": "none",
-    "footer": "none"
+    "menu": "v11",
+    "page-intro-pattern": "homepage-trail@v10",
+    "header": "v9",
+    "page-header-title": "v6",
+    "grid-container-mosaic-routing": "card-routing-morph@v2",
+    "card-feature": "v4",
+    "prompts-footer-section": "v5",
+    "footer": "v1"
   },
-  "stagger": "none"
+  "stagger": "none",
+  "forkedFrom": "v18"
 }

@@ -5,7 +5,7 @@ import { v2 } from './v2.js';
 export const v3: MotionVersion = {
   ...v2,
   id: 'v3',
-  label: 'Enters after the title (1200ms in)',
+  label: 'After the title (1200ms)',
   model: { model: 'tween', duration: 'duration.100', easing: 'easing.productive-entrance', delay: 'duration.1200' },
   layers: { 'intro-card': { preset: 'card', delay: 'duration.1200', stagger: 'delay.70' } },
   forkedFrom: 'v2',

@@ -8,7 +8,7 @@ const FADE = { model: 'tween' as const, duration: 'duration.300', easing: 'easin
 
 export const v7: MotionVersion = {
   id: 'v7',
-  label: 'Opening v13: dots fade in on the dark, the page goes to white as the title finishes',
+  label: 'Opening v13 dots',
   model: FADE,
   keyframes: [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 1 }],
   layers: {

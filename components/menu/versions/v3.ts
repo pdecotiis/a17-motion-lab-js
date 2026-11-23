@@ -15,7 +15,7 @@ const around = (width: string, padding: string) => ({ width, paddingLeft: paddin
 export const v3: MotionVersion = {
   ...v2,
   id: 'v3',
-  label: 'Opening: only the nav slides in',
+  label: 'Nav slides in',
   // nothing rises in: the logo is on screen from the first frame
   layers: undefined as never,
   interaction: {

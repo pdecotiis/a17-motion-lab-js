@@ -1,6 +1,6 @@
 {
   "id": "v16",
-  "label": "Black opening with the morph bento: logo, title, then the page goes white with the header, nav and bento parts coming in together",
+  "label": "Black opening, morph bento",
   "motionMap": {
     "menu": "v11",
     "page-intro-pattern": "v5",

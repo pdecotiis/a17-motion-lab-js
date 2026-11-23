@@ -20,7 +20,7 @@ const { pager: _pager, ...baseLayers } = i6.layers!;
 export const v9: MotionVersion = {
   ...v6,
   id: 'v9',
-  label: 'Opening: cards with the page, then the pictures open, then the controls',
+  label: 'Opening with the page',
   model: { model: 'tween', duration: 'duration.100', easing: 'easing.productive-entrance', delay: 'duration.1780' },
   layers: { o0: { preset: 'card', delay: 'duration.1780' }, y1: { preset: 'card', delay: 'duration.1850' }, g2: { preset: 'card', delay: 'duration.1920' } },
   interaction: { ...i6, hold: '0ms', layers: { ...baseLayers, ...staggered } },

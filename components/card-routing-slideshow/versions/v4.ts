@@ -54,7 +54,7 @@ const CARDS = FEATURE_CARDS;
 
 export const v4: MotionVersion = {
   id: 'v4',
-  label: 'Opening v13: three arrangements from the frames, morphing like the tabs of mosaic v7',
+  label: 'Opening v13 morph',
   model: { model: 'tween', duration: 'duration.100', easing: 'easing.productive-entrance' },
   keyframes: [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 1 }],
   layers: {

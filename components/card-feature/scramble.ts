@@ -24,8 +24,12 @@ function holdWidth(el: HTMLElement): void {
   el.style.whiteSpace = 'nowrap';
   el.style.overflow = 'visible';
   el.style.textAlign = 'left';
+  // a line that is centred in its parent stays centred: a block in a centred block, or an item in a column that centres its items (never an item in a row, such
+  // as an eyebrow beside its square: auto margins there would push it away)
   const parent = el.parentElement ? getComputedStyle(el.parentElement) : null;
-  if (parent && (parent.textAlign === 'center' || parent.alignItems === 'center') && cs.display !== 'inline') { el.style.marginLeft = 'auto'; el.style.marginRight = 'auto'; }
+  const inRow = !!parent && parent.display.includes('flex') && !parent.flexDirection.startsWith('column');
+  const centred = !!parent && !inRow && (parent.display.includes('flex') ? parent.alignItems === 'center' : parent.textAlign === 'center');
+  if (centred && cs.display !== 'inline') { el.style.marginLeft = 'auto'; el.style.marginRight = 'auto'; }
 }
 function tweenOf(el: HTMLElement): gsap.core.Tween {
   let t = tweens.get(el);

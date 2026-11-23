@@ -32,7 +32,7 @@ const { prev: _p, next: _n, playpause: _pp, ...elements } = (v8.elements ?? {}) 
 export const v10: MotionVersion = {
   ...v8,
   id: 'v10',
-  label: 'Fixed columns, black bullets only: it cycles by itself, a hover pauses it, no two cards of one colour',
+  label: 'Fixed columns, auto cycle',
   // the opening is v11's (what page version v11 plays, and now with the shorter wait after the title): its cards and the first move after them, not v6's that v8 inherits
   model: v11.model,
   layers: v11.layers,
