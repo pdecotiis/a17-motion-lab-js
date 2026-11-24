@@ -16,7 +16,7 @@ export const v9: MotionVersion = {
   layers: { ...layers, logo: { preset: 'text', delay: 'duration.2450' } },
   interaction: {
     ...v6.interaction!,
-    triggers: [{ on: 'pointer-trail', tile: 'tile', spacing: 80, lag: 0.1, shapes: true, introSweep: true, outScale: 0.95, timing: 'card', panel: true, holdPage: true, scramble: false }],
+    triggers: [{ on: 'pointer-trail', tile: 'tile', spacing: 80, lag: 0.1, shapes: true, introSweep: true, outScale: 0.95, timing: 'card', panel: true, holdPage: true, releaseFrom: 'duration.1020', scramble: false }],
   },
 };
 

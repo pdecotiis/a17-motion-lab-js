@@ -30,24 +30,39 @@ test.describe('Homepage curve', () => {
     expect(stageTop).toBe(0);   // and the stage held
   });
 
-  test('homepage v21: the section cards build up, Machine Learning, then Trading beside it, then Technology, as the camera moves through the thirds', async ({ page }) => {
+  test('homepage v21: the three section cards come in with the scene after the opening, in three columns across the bottom, and stay as the page scrolls', async ({ page }) => {
     await page.goto('/?view=page&page=homepage&pv=v21');
     const viewport = page.locator('.lab-page-viewport').first();
     await expect(viewport).not.toHaveCSS('overflow-y', 'hidden');
-    // the card that is showing: the one fully in
     const showing = () => page.locator('.homepage-curve__section').evaluateAll(els => els.filter(el => getComputedStyle(el).opacity === '1').map(el => el.textContent?.trim()));
-    await expect.poll(showing).toEqual(['Machine Learning']);
+    await expect.poll(showing, { timeout: 10000 }).toEqual(['Machine Learning', 'Trading', 'Technology']);
+    // three columns, 8px apart, inside 32px margins
+    const gaps = await page.locator('.homepage-curve__section').evaluateAll(els => els.map(el => el.getBoundingClientRect()).map((r, i, all) => (i ? Math.round(r.left - all[i - 1]!.right) : 0)));
+    expect(gaps.slice(1)).toEqual([8, 8]);
     const scene = await page.evaluate(() => { const root = document.querySelector('.homepage-curve') as HTMLElement; return parseFloat(getComputedStyle(root).getPropertyValue('--curve-gallery-distance')) * (root.getBoundingClientRect().width / root.offsetWidth); });
     await viewport.evaluate((el, d) => { el.scrollTop = d * 0.5; }, scene);
-    await expect.poll(showing, { timeout: 8000 }).toEqual(['Machine Learning', 'Trading']);
-    await viewport.evaluate((el, d) => { el.scrollTop = d * 0.9; }, scene);
+    await page.waitForTimeout(600);
+    expect(await showing()).toEqual(['Machine Learning', 'Trading', 'Technology']);
+  });
+
+  test('homepage v21: clicking a card takes the camera along the path to the start of its part, forward or back', async ({ page }) => {
+    await page.goto('/?view=page&page=homepage&pv=v21');
+    const viewport = page.locator('.lab-page-viewport').first();
+    await expect(viewport).not.toHaveCSS('overflow-y', 'hidden');
+    const showing = () => page.locator('.homepage-curve__section').evaluateAll(els => els.filter(el => getComputedStyle(el).opacity === '1').map(el => el.textContent?.trim()));
+    const scene = await page.evaluate(() => { const root = document.querySelector('.homepage-curve') as HTMLElement; return parseFloat(getComputedStyle(root).getPropertyValue('--curve-gallery-distance')) * (root.getBoundingClientRect().width / root.offsetWidth); });
     await expect.poll(showing, { timeout: 8000 }).toEqual(['Machine Learning', 'Trading', 'Technology']);
-    // in a row, 8px apart
-    const lefts = await page.locator('.homepage-curve__section').evaluateAll(els => els.map(el => el.getBoundingClientRect()).map((r, i, all) => (i ? Math.round(r.left - all[i - 1]!.right) : 0)));
-    expect(lefts.slice(1).every(gap => gap > 0)).toBe(true);
-    // and back at the start, the later two go
-    await viewport.evaluate(el => { el.scrollTop = 0; });
-    await expect.poll(showing, { timeout: 8000 }).toEqual(['Machine Learning']);
+    const at = () => viewport.evaluate((el, d) => el.scrollTop / d, scene);
+    // Technology, from the start: forward to where its part begins (about two thirds of the way)
+    await page.locator('.homepage-curve__section', { hasText: 'Technology' }).click();
+    await expect.poll(at, { timeout: 8000 }).toBeGreaterThan(0.6);
+    // Trading: back to where its part begins (about a third)
+    await page.locator('.homepage-curve__section', { hasText: 'Trading' }).click();
+    await expect.poll(at, { timeout: 8000 }).toBeLessThan(0.4);
+    expect(await at()).toBeGreaterThan(0.3);
+    // Machine Learning: back to the start
+    await page.locator('.homepage-curve__section', { hasText: 'Machine Learning' }).click();
+    await expect.poll(() => viewport.evaluate(el => el.scrollTop), { timeout: 8000 }).toBeLessThan(2);
   });
 
   test('homepage v21: the section card that is showing hovers and presses with the card preset', async ({ page }) => {

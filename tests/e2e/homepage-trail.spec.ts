@@ -155,28 +155,29 @@ test.describe('Homepage trail', () => {
     expect(await slab('trading')).toEqual([493, 752, 453, 303]);
     expect(await slab('tech')).toEqual([955, 752, 453, 303]);
     await scrollTo(526);   // the third frame: risen, the pattern opened between Machine Learning and Trading, Machine Learning widening from the start
-    await expect.poll(() => slab('pattern')).toEqual([611, 226, 495, 642]);
+    await expect.poll(() => slab('pattern')).toEqual([611, 551, 495, 317]);
+    expect(await slab('photo')).toEqual([611, 226, 495, 317]);   // the photo comes in with the pattern, over it
     expect(await opacityOf(page, '[data-slab="trading"] .homepage-trail__slab-small')).toBe(0);   // the cards' text goes while they move
     expect((await slab('tech'))[2]).toBe(143);
     expect((await slab('ml'))[2]).toBe(571);
     // no trail once the page has scrolled down
     await glide(page, 100, 120, 1300, 140, 40);
     expect(await page.locator('[data-motion="tile"]').evaluateAll(els => els.filter(el => parseFloat(getComputedStyle(el).opacity) > 0.01).length)).toBe(0);
-    await scrollTo(1314);   // the slide: Machine Learning on the left half, the photo over the pattern on the right
+    await scrollTo(1200);   // the slide: Machine Learning on the left half, the photo over the pattern on the right
     await expect.poll(() => slab('photo')).toEqual([720, 32, 688, 414]);
     expect(await slab('ml')).toEqual([32, 32, 680, 836]);
     expect(await slab('pattern')).toEqual([720, 454, 688, 414]);
-    expect(await opacityOf(page, '[data-slab="ml"] .homepage-trail__slab-title')).toBe(1);
+    await expect.poll(() => opacityOf(page, '[data-slab="ml"] .homepage-trail__slab-title')).toBe(1);
     // Trading's slide: the chartreuse pattern over the hands at the left, Trading at the right
-    await scrollTo(2400);
+    await scrollTo(2060);
     await expect.poll(() => slab('trading')).toEqual([720, 32, 688, 836]);
     expect(await slab('pattern2')).toEqual([32, 32, 680, 414]);
     expect(await slab('photo2')).toEqual([32, 454, 336, 414]);   // the hands and the plum pattern side by side
     expect(await slab('pattern4')).toEqual([376, 454, 336, 414]);
     expect((await slab('ml'))[2]).toBe(0);
-    expect(await opacityOf(page, '[data-slab="trading"] .homepage-trail__slab-title')).toBe(1);
+    await expect.poll(() => opacityOf(page, '[data-slab="trading"] .homepage-trail__slab-title')).toBe(1);
     // Technology's slide: Technology at the left, the photo over the indigo pattern at the right
-    await scrollTo(3300);
+    await scrollTo(2950);
     await expect.poll(() => slab('tech')).toEqual([32, 32, 680, 836]);
     // the right-hand places: the top and the two below it side by side (the reference frame); which is the white card changes on each load
     const places = [await slab('photo3'), await slab('photo4'), await slab('pattern3')].map(r => r.join(',')).sort();
@@ -184,15 +185,15 @@ test.describe('Homepage trail', () => {
     expect((await slab('trading'))[2]).toBe(0);
     expect(await opacityOf(page, '[data-slab="tech"] .homepage-trail__slab-title')).toBe(1);
     // the end: the white card grows to fill the whole window, then fades into the dot field, gone light behind it
-    await scrollTo(3924);
+    await scrollTo(3627);
     await expect.poll(() => slab('pattern3')).toEqual([0, 0, 1440, 900]);
-    await scrollTo(4400);
+    await scrollTo(4100);
     await expect.poll(() => opacityOf(page, '[data-slab="pattern3"]')).toBe(0);
     expect(await opacityOf(page, '.page-intro-pattern__lights')).toBe(0);   // light
     expect(Math.round((await page.locator('.homepage-trail__field').boundingBox())!.y)).toBe(0);   // the field held to the window
   });
 
-  test('v6 opening: the logo alone for a beat, then the headline scrambles in with the card preset and the cards follow; no trail until then', async ({ page }) => {
+  test('v6 opening: the logo alone for a beat, then the headline line by line with the text preset (no scramble) and the cards follow; no trail until then', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(withVersion('v6'));
     await expect(page.locator('.homepage-trail[data-trail-scroll]')).toHaveCount(1, { timeout: 15000 });
@@ -319,6 +320,66 @@ test.describe('Homepage trail', () => {
     await expect(page.locator('.lab-page-item--held')).toHaveCount(0);
     expect(await page.locator('.lab-page-viewport').evaluate(el => el.scrollTop)).toBe(0);
     await expect.poll(() => opacityOf(page, '[data-slab="pattern3"]')).toBeLessThan(0.05);   // the white card fades into the field
+  });
+
+  test('v19: in the slides, a click on a focus area\'s card zooms it to fill the window, then it fades to the white page with its dots', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/?view=page&page=homepage&pv=v19&preview=1');
+    await expect(page.locator('.homepage-trail[data-trail-scroll]')).toHaveCount(1, { timeout: 15000 });
+    await page.waitForTimeout(3300);
+    await page.locator('.lab-page-viewport').evaluate(el => { el.scrollTop = 1200; });
+    const ml = page.locator('[data-slab="ml"]');
+    await expect.poll(() => ml.evaluate(el => Math.round(el.getBoundingClientRect().width))).toBe(680);   // Machine Learning's slide
+    const box = (await ml.boundingBox())!;
+    await page.mouse.click(box.x + 200, box.y + 300);
+    await expect(page.locator('[data-trail-navigated]')).toHaveCount(1);
+    // it fills the window, then fades out over the light dot field
+    await expect.poll(() => ml.evaluate(el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); }), { timeout: 4000 }).toEqual([0, 0, 1440, 900]);
+    await expect.poll(() => opacityOf(page, '[data-slab="ml"]'), { timeout: 4000 }).toBeLessThan(0.05);
+    expect(await page.locator('.lab-page-viewport').evaluate(el => getComputedStyle(el).overflowY)).toBe('hidden');   // and the page holds there
+  });
+
+  test('v18: a peeking card clicked before scrolling glides the page to its slide, the cards moving into the bento', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/?view=page&page=homepage&pv=v18&preview=1');
+    await expect(page.locator('.homepage-trail[data-trail-scroll]')).toHaveCount(1, { timeout: 15000 });
+    await page.waitForTimeout(4500);
+    const trading = page.locator('[data-slab="trading"]');
+    const box = (await trading.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, Math.min(890, box.y + 40));
+    await expect.poll(() => trading.evaluate(el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); }), { timeout: 6000 }).toEqual([720, 32, 688, 836]);   // Trading's slide
+  });
+
+  test('v19: a card of the first bento, clicked, glides the page to its slide', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/?view=page&page=homepage&pv=v19&preview=1');
+    await expect(page.locator('.homepage-trail[data-trail-scroll]')).toHaveCount(1, { timeout: 15000 });
+    await page.waitForTimeout(4500);
+    const trading = page.locator('[data-slab="trading"]');
+    const box = (await trading.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect.poll(() => trading.evaluate(el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); }), { timeout: 6000 }).toEqual([720, 32, 688, 836]);
+  });
+
+  test('v19: after a card has been clicked, a replay scrolls again (the old scene lets go of the page)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/?view=page&page=homepage&pv=v19&preview=1');
+    await expect(page.locator('.homepage-trail[data-trail-scroll]')).toHaveCount(1, { timeout: 15000 });
+    await page.waitForTimeout(3300);
+    const viewport = page.locator('.lab-page-viewport');
+    await viewport.evaluate(el => { el.scrollTop = 1200; });
+    const ml = page.locator('[data-slab="ml"]');
+    await expect.poll(() => ml.evaluate(el => Math.round(el.getBoundingClientRect().width))).toBe(680);
+    const box = (await ml.boundingBox())!;
+    await page.mouse.click(box.x + 200, box.y + 300);
+    await expect(page.locator('[data-trail-navigated]')).toHaveCount(1);
+    await page.waitForTimeout(1200);
+    await page.keyboard.press('r');
+    await expect(page.locator('[data-trail-navigated]')).toHaveCount(0);
+    await page.waitForTimeout(4500);   // (the opening, while the page holds still)
+    await page.mouse.move(700, 450);
+    for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 120); await page.waitForTimeout(60); }
+    await expect.poll(() => viewport.evaluate(el => el.scrollTop)).toBeGreaterThan(300);
   });
 
   test('v19: the bento fills the window\'s height, measured again when the window changes', async ({ page }) => {

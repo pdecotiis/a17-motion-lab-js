@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { ProjectTrigger } from '../lab/lib/project-triggers.js';
 import { PRESETS } from '../lab/lib/entrance-presets.js';
+import { AccentPainter, accentForTint } from '../components/homepage-trail/accent-pattern.js';
 
 // curve-gallery: a 3D scene (Three.js) in which the camera flies along a closed curve through hundreds of small cards and pictures, after the Codrops Curve
 // Gallery (gaspoorf/curve-gallery). As there:
@@ -17,22 +18,26 @@ import { PRESETS } from '../lab/lib/entrance-presets.js';
 // With `sections`, the scroll is split into that many parts (equal ones, or starting where `breaks` says: how far through the scroll each part after the first
 // begins, 0 to 1, so the parts can follow the path's own shape, a ring each), one card for each (the elements named `section`, in order), which build up as the camera
 // goes: the first comes in as the scene opens, and as the camera crosses into each next part, its card comes in (the entrance preset `preset`) beside the ones
-// already there, quickly, not with the scroll; scrolling back, the cards of the parts left behind go out (the preset in reverse, with the `exit` easing). The planes in each part of the loop draw only the tiles of that part (a tile
+// already there, quickly, not with the scroll; scrolling back, the cards of the parts left behind go out (the preset in reverse, with the `exit` easing). A click on a card glides the page to the start of its part, and the camera follows along the path. With `allCards: true` every card is there from the opening
+// (one after another, 120ms apart) and stays, so a click can go forward as well as back. The planes in each part of the loop draw only the tiles of that part (a tile
 // with data-section="n", counting from 0) and those with no data-section (in every part).
 //   { on: 'curve-gallery', canvas: 'gallery', tile: 'tile', path: [[x, y, z], ...], count: 500, length: 4, smooth: 0.06,
 //     section: 'section-card', sections: ['Machine Learning', 'Trading', 'Technology'], breaks: [0.32, 0.63], preset: 'card', exit: 'easing.productive-exit' }
 //        canvas = the data-motion name of the element the scene draws in; tile = the data-motion name of the images to draw (cards are read for their colour and label)
 // What it needs of the component's CSS: the stage `position: sticky` in a scene that is `--curve-gallery-distance` taller than the window
 // (`--curve-gallery-window`), both set by this trigger, which also sets `data-curve-gallery` on the root.
-type Settings = { on: 'curve-gallery'; canvas: string; tile: string; path: number[][]; count?: number; length?: number; smooth?: number; section?: string; sections?: string[]; breaks?: number[]; preset?: string; exit?: string };
+type Settings = { on: 'curve-gallery'; canvas: string; tile: string; path: number[][]; count?: number; length?: number; smooth?: number; section?: string; sections?: string[]; breaks?: number[]; preset?: string; exit?: string; allCards?: boolean; opening?: string; headline?: string };
 
 const SCALE = 16, CAM_Z = 10, FOV = 60;
 /** A plane right under the camera (NEAR, its height above the curve) is fully there; further away it is fainter all the way, gone at FAR: the furthest the most transparent. */
 const FADE = { near: 10, far: 36, curve: 1.6 };
-const LATERAL = 1, DEPTH = 0.75, SIZE = [0.18, 0.4] as const;
+const LATERAL = 1.3, DEPTH = 0.9, SIZE = [0.18, 0.4] as const;   // (a little more room between the planes in a part than at first: 1 and 0.75)
 const FOCUS_DIST = 5.5, MAX_SCALE = 14, Z_GATE = 11, SCALE_EASE = 0.15;
 /** The longest side a tile is drawn at: about the most a plane fills on screen at its largest (14 times, near the camera) on a 2x screen, so it stays sharp. */
 const TILE_MAX = 1152;
+/** A pattern tile (data-tint) is the live accent pattern of its colour (light leaks, components/homepage-trail/accent-pattern.ts), drawn into a canvas of
+ *  LIVE.px square as if the tile were LIVE.size px (the generator's card scale), one for each colour shared by all its tiles, redrawn LIVE.fps times a second. */
+const LIVE = { px: 384, size: 511, fps: 30 };
 /** A card is drawn square at this size; as the component lays it out (300px wide) it is drawn this many times bigger. */
 const CARD = 768, CARD_SCALE = CARD / 300;
 /** The shapes a picture can take (width over height), and how round the corners are (a share of the plane's shorter side). */
@@ -128,6 +133,10 @@ const trigger: ProjectTrigger = {
       if (value !== undefined && (typeof value !== 'number' || value <= 0)) throw new Error(`${id} curve-gallery "${name}" must be a number above 0`);
     }
     if (smooth !== undefined && (typeof smooth !== 'number' || smooth <= 0 || smooth > 1)) throw new Error(`${id} curve-gallery "smooth" is the share of the gap closed a frame, from 0 to 1, such as 0.06`);
+    const { allCards, opening: openingAt, headline: headlineName } = settings as unknown as Partial<Settings>;
+    if (openingAt !== undefined && typeof openingAt !== 'string') throw new Error(`${id} curve-gallery "opening" is when the scene and its cards come in, a duration token or a time ("2750ms")`);
+    if (headlineName !== undefined && (typeof headlineName !== 'string' || !/^[a-z][a-z0-9-]*$/.test(headlineName))) throw new Error(`${id} curve-gallery "headline" is the data-motion name of the opening's headline, which goes as the scene comes`);
+    if (allCards !== undefined && typeof allCards !== 'boolean') throw new Error(`${id} curve-gallery "allCards" is true (every section card is there from the opening and stays) or false (they build up as the camera goes)`);
     const { section, sections, breaks, preset, exit } = settings as unknown as Partial<Settings>;
     if (breaks !== undefined) {
       const ok = Array.isArray(breaks) && Array.isArray(sections) && breaks.length === sections.length - 1
@@ -143,7 +152,7 @@ const trigger: ProjectTrigger = {
   },
 
   attach(settings, ctx) {
-    const { canvas: canvasName, tile, path, count = 500, length = 4, smooth = 0.06, section, sections, breaks, preset = 'card', exit = 'easing.productive-exit' } = settings as unknown as Settings;
+    const { canvas: canvasName, tile, path, count = 500, length = 4, smooth = 0.06, section, sections, breaks, preset = 'card', exit = 'easing.productive-exit', allCards = false, opening, headline } = settings as unknown as Settings;
     const root = ctx.el;
     const host = root.querySelector<HTMLElement>(`[data-motion="${canvasName}"]`);
     const sources = [...root.querySelectorAll<HTMLElement>(`[data-motion="${tile}"]`)];
@@ -167,16 +176,47 @@ const trigger: ProjectTrigger = {
     const planes: { mesh: THREE.Mesh; material: THREE.MeshBasicMaterial; t: number; scale: number }[] = [];
     // the part of the loop a plane is in: where the camera is when the scroll is that far through (the camera goes round backwards: t = 1 - progress)
     const parts = sections?.length ?? 1;
-    const starts = breaks ?? Array.from({ length: parts - 1 }, (_, k) => (k + 1) / parts);
+    const starts: number[] = breaks ?? Array.from({ length: parts - 1 }, (_, k) => (k + 1) / parts);
     const sectionAt = (progress: number): number => starts.filter(b => progress >= b).length;
     const partOf = (t: number): number => Math.min(parts - 1, sectionAt(wrap(1 - t)));
     type Tile = { texture: THREE.Texture; aspect: number; square: boolean };
     const tiles: Tile[] = [];
+    // the live pattern tiles, by colour (LIVE)
+    type Live = { ctx: CanvasRenderingContext2D; painter: AccentPainter; texture: THREE.CanvasTexture };
+    const live = new Map<string, Live>();
+    const paintLive = (entry: Live): void => {
+      const scale = LIVE.px / LIVE.size;
+      entry.ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      entry.painter.draw(entry.ctx, LIVE.size, LIVE.size);
+      entry.texture.needsUpdate = true;
+    };
+    let liveClock = 0;
     const pools: Tile[][] = Array.from({ length: parts }, () => []);
     const used = Array.from({ length: parts }, () => 0);
     void Promise.all(sources.filter((s): s is HTMLImageElement => s instanceof HTMLImageElement).map(loaded)).then(() => {
       if (disposed) return;
       for (const source of sources) {
+        const tint = source instanceof HTMLImageElement ? source.dataset.tint : undefined;
+        if (tint) {
+          // a pattern tile: the live pattern of its colour (one texture for every tile of that colour)
+          let entry = live.get(tint);
+          if (!entry) {
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = LIVE.px;
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.colorSpace = THREE.SRGBColorSpace;
+            texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+            textures.push(texture);
+            entry = { ctx: canvas.getContext('2d')!, painter: new AccentPainter(accentForTint(tint), 7 + 13 * live.size), texture };
+            live.set(tint, entry);
+            paintLive(entry);
+          }
+          const tile: Tile = { texture: entry.texture, aspect: 1, square: true };
+          tiles.push(tile);
+          const section = source.dataset.section === undefined ? null : Number(source.dataset.section);
+          for (let k = 0; k < parts; k++) if (section === null || section === k) pools[k]!.push(tile);
+          continue;
+        }
         const drawn = drawTile(source);
         const texture = new THREE.CanvasTexture(drawn.canvas);
         texture.colorSpace = THREE.SRGBColorSpace;
@@ -247,8 +287,14 @@ const trigger: ProjectTrigger = {
       current += (target - current) * (1 - Math.pow(1 - smooth, dt));
       if (Math.abs(target - current) < 0.00005) current = target;
       showSection(current);
+      // the live patterns move on (not under reduced motion, when they hold still)
+      const moving = live.size > 0 && !ctx.reducedMotion();
+      if (moving) {
+        liveClock += dt / 60;
+        if (liveClock >= 1 / LIVE.fps) { for (const entry of live.values()) { entry.painter.step(liveClock); paintLive(entry); } liveClock = 0; }
+      }
       const settling = render();
-      if (current !== target || settling) frame = requestAnimationFrame(loop);
+      if (current !== target || settling || moving) frame = requestAnimationFrame(loop);
       else previous = 0;
     };
     const kick = (): void => { if (!frame && !disposed) frame = requestAnimationFrame(loop); };
@@ -284,8 +330,39 @@ const trigger: ProjectTrigger = {
       play(el, [{ scale: '1' }, { scale: String(from) }], grow.ms, exitEasing, 0);
     };
     let shown = -1;   // the last card showing: every card up to it is
+    // `opening`: the scene and its cards wait for the version's opening (the logo, then the headline): at that moment the scene fades in, the cards come in and
+    // the headline goes (moving up as it fades, `headline`). A replay (the lab resets the component long after it opened) waits again; the reset at the end of
+    // the version's own entrance, which comes before that moment, changes nothing.
+    const headlineEl = headline ? root.querySelector<HTMLElement>(`[data-motion="${headline}"]`) : null;
+    let opened = !opening, openTimer = 0, openScheduled = 0;
+    const openAt = opening ? msOf(opening, ctx.raw) : 0;
+    const openScene = (): void => {
+      openTimer = 0;
+      if (disposed) return;
+      opened = true;
+      const rate = ctx.playbackRate();
+      host.style.opacity = '1';
+      if (!ctx.reducedMotion()) host.animate([{ opacity: 0 }, { opacity: 1 }], { duration: move.ms / rate, easing: move.easing, fill: 'backwards' });
+      if (headlineEl) {
+        headlineEl.style.opacity = '0';
+        if (!ctx.reducedMotion()) headlineEl.animate([{ opacity: 1, transform: 'translateY(0px)' }, { opacity: 0, transform: `translateY(-${rise}px)` }], { duration: 250 / rate, easing: exitEasing, fill: 'backwards' });
+      }
+      showSection(current);
+      kick();
+    };
+    const waitForOpening = (): void => {
+      opened = false; shown = -1;
+      host.style.opacity = '0';
+      if (headlineEl) { headlineEl.getAnimations().forEach(a => a.cancel()); headlineEl.style.removeProperty('opacity'); }
+      cards.forEach(c => { c.getAnimations().forEach(a => a.cancel()); c.style.opacity = '0'; c.removeAttribute('data-active'); });
+      window.clearTimeout(openTimer);
+      openScheduled = performance.now();
+      openTimer = window.setTimeout(openScene, openAt / ctx.playbackRate());
+    };
     const showSection = (progress: number): void => {
-      if (!cards.length || !sections?.length) return;
+      if (!opened || !cards.length || !sections?.length) return;
+      // `allCards`: every card is there from the opening (one after another, 120ms apart) and stays, whatever the scroll
+      if (allCards) { if (shown < 0) { shown = cards.length - 1; cards.forEach((c, k) => { enter(c, k * 120); c.setAttribute('data-active', ''); }); } return; }
       const index = Math.min(sections.length - 1, cards.length - 1, sectionAt(clamp(progress)));
       if (index === shown) return;
       const before = shown;
@@ -295,9 +372,13 @@ const trigger: ProjectTrigger = {
       // further back: the cards of the parts left behind go out
       for (let k = before; k > index; k--) { leave(cards[k]!); cards[k]!.removeAttribute('data-active'); }
     };
-    showSection(0);
-    // the lab cancels every animation in the component when its entrance ends (and on a replay): bring the current part's card in again then
-    const stopReset = ctx.onReset(() => { shown = -1; cards.forEach(c => { c.getAnimations().forEach(a => a.cancel()); c.style.opacity = '0'; c.removeAttribute('data-active'); }); showSection(current); });
+    if (opening) waitForOpening(); else showSection(0);
+    // the lab cancels every animation in the component when its entrance ends (and on a replay): bring the current part's card in again then (`opening`: wait
+    // again on a replay; the end of the version's entrance, before the opening's moment, changes nothing)
+    const stopReset = ctx.onReset(() => {
+      if (opening) { if (performance.now() - openScheduled > openAt / ctx.playbackRate() + 400) waitForOpening(); return; }
+      shown = -1; cards.forEach(c => { c.getAnimations().forEach(a => a.cancel()); c.style.opacity = '0'; c.removeAttribute('data-active'); }); showSection(current);
+    });
     const update = (): void => {
       const p = clamp(-(root.getBoundingClientRect().top - rest.windowTop) / rest.zoom / rest.distance);
       target = ctx.reducedMotion() ? 0 : p;
@@ -319,6 +400,16 @@ const trigger: ProjectTrigger = {
     };
     const onScroll = (): void => update();
     scroller.addEventListener('scroll', onScroll, { passive: true });
+    // a click on a section's card takes the camera along the path to the start of that part: the page glides to where the part begins (a hair past it, so its
+    // card is the one showing) and the camera follows, eased as it always is
+    const goToPart = (k: number): void => {
+      const progress = k === 0 ? 0 : Math.min(1, (starts[k - 1] ?? 0) + 0.01);
+      const desiredTop = rest.windowTop - progress * rest.zoom * rest.distance;
+      const by = root.getBoundingClientRect().top - desiredTop;
+      const behavior: ScrollBehavior = ctx.reducedMotion() ? 'auto' : 'smooth';
+      if (scroller instanceof Window) window.scrollBy({ top: by, behavior }); else scroller.scrollBy({ top: by, behavior });
+    };
+    const onCardClick = cards.map((card, k) => { const on = (): void => goToPart(k); card.addEventListener('click', on); return () => card.removeEventListener('click', on); });
     let pending = 0;
     const remeasure = (): void => { if (!pending) pending = requestAnimationFrame(() => { pending = 0; measure(); }); };
     const resized = new ResizeObserver(remeasure);
@@ -332,11 +423,14 @@ const trigger: ProjectTrigger = {
     return () => {
       disposed = true;
       scroller.removeEventListener('scroll', onScroll);
+      onCardClick.forEach(off => off());
       window.removeEventListener('resize', remeasure);
       resized.disconnect();
       cancelAnimationFrame(frame);
       cancelAnimationFrame(pending);
       stopReset();
+      window.clearTimeout(openTimer); host.style.removeProperty('opacity'); host.getAnimations().forEach(a => a.cancel());
+      if (headlineEl) { headlineEl.getAnimations().forEach(a => a.cancel()); headlineEl.style.removeProperty('opacity'); }
       cards.forEach(c => { c.getAnimations().forEach(a => a.cancel()); c.removeAttribute('data-active'); c.style.removeProperty('opacity'); });
       geometries.forEach(g => g.dispose());
       materials.forEach(m => m.dispose());

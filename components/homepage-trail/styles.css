@@ -222,10 +222,12 @@
   background-size: 12px 12px;
 }
 /* `accentEnd` (v10): over the white card, an accent pattern that fades to it as the card grows (opacity set by the trail); without it the card is plain white */
-.homepage-trail__slab--white img { display: none; height: 100%; }
+.homepage-trail .homepage-trail__slab--white img { display: none; height: 100%; }   /* (more specific than the slabs' pictures, which are shown) */
 .homepage-trail[data-trail-accent-end] .homepage-trail__slab--white img { display: block; }
-/* under the pattern, the pattern's flat colour (--trail-end-colour), which the card is as it grows, fading to white (--trail-end-flat, set by the trail) */
-.homepage-trail[data-trail-accent-end] .homepage-trail__slab--white::before { content: ""; position: absolute; inset: 0; background: var(--trail-end-colour, transparent); opacity: var(--trail-end-flat, 1); }
+/* `cardZoom` (v6, v10): once the page has scrolled, the focus areas' cards in the slides take a click (the trail zooms the card to fill the window) */
+.homepage-trail[data-trail-card-zoom][data-trail-scrolled]:not([data-trail-navigated]) :is(.homepage-trail__slab--ml, .homepage-trail__slab--trading, .homepage-trail__slab--tech) { pointer-events: auto; cursor: pointer; }
+/* `cardScroll` (v6): before the page has scrolled, the peeking cards take a click (the trail glides the page to that card's slide) */
+.homepage-trail[data-trail-card-scroll]:not([data-trail-scrolled]):not([data-trail-navigated]) :is(.homepage-trail__slab--ml, .homepage-trail__slab--trading, .homepage-trail__slab--tech) { pointer-events: auto; cursor: pointer; }
 
 .homepage-trail__slab img {
   position: absolute;

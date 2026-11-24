@@ -2,14 +2,14 @@
   "id": "v18",
   "label": "Motion trail bento",
   "motionMap": {
-    "menu": "none",
-    "page-intro-pattern": "none",
-    "header": "none",
-    "page-header-title": "homepage-trail@v8",
-    "grid-container-mosaic-routing": "none",
-    "card-feature": "none",
-    "prompts-footer-section": "none",
-    "footer": "none"
+    "menu": "v11",
+    "page-intro-pattern": "homepage-trail@v6",
+    "header": "v9",
+    "page-header-title": "v6",
+    "grid-container-mosaic-routing": "card-routing-morph@v2",
+    "card-feature": "v4",
+    "prompts-footer-section": "v5",
+    "footer": "v1"
   },
   "stagger": "none"
 }

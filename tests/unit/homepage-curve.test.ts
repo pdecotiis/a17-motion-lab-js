@@ -17,7 +17,7 @@ describe('Homepage curve motion versions', () => {
     it('flies through 500 tiles along the component\'s path over six windows of scroll, and rests dark for the dot field', () => {
       expect(v1.interaction?.triggers).toEqual([{
         on: 'curve-gallery', canvas: 'gallery', tile: 'tile', path, count: 500, length: 6, smooth: 0.06,
-        section: 'section-card', sections: ['Machine Learning', 'Trading', 'Technology'], preset: 'card', exit: 'easing.productive-exit',
+        section: 'section-card', sections: ['Machine Learning', 'Trading', 'Technology'], preset: 'card', exit: 'easing.productive-exit', allCards: true, opening: 'duration.2750', headline: 'headline',
       }]);
       expect(v1.interaction?.initial).toBe('dark');
     });

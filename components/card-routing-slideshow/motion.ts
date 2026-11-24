@@ -1,4 +1,5 @@
 import type { MotionVersion, ComponentModule } from '../../lab/lib/types.js';
+import { watchAccents } from '../homepage-trail/accent-pattern.js';
 import { v1 } from './versions/v1.js';
 import { v2 } from './versions/v2.js';
 import { v3 } from './versions/v3.js';
@@ -11,3 +12,5 @@ export const defaultVersion = 'v1';
 
 const module: ComponentModule = { versions, defaultVersion };
 export default module;
+
+watchAccents();   // the accent patterns drawn live (see ../homepage-trail/accent-pattern.ts)

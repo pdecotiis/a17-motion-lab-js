@@ -16,7 +16,9 @@ import type { CustomTrigger } from './types.js';
 // `settings` is the trigger as the version writes it ({ on: 'interval', every: '5000ms', toggle: [...] }).
 // A page's opening: a trigger whose settings include `holdPage: true` holds the page it is on. The lab keeps the page's other sections hidden and waiting
 // (laid out as they will be) until the trigger sends a bubbling `lab:release-page` event from inside its component
-// (`ctx.el.dispatchEvent(new CustomEvent('lab:release-page', { bubbles: true }))`); they then start as they would have as the page opened. A replay holds them again.
+// (`ctx.el.dispatchEvent(new CustomEvent('lab:release-page', { bubbles: true, detail: { from: 1020 } }))`); they then come in at once: each skips the wait before
+// it moves, jumping to its first motion at or after `detail.from` ms of its own opening (the moment of the page's own opening that the hand-over stands for; left
+// out, to its first motion). Sections that wait for scroll play when scrolled to. A replay holds them again.
 
 /** What a trigger gets to move the component with, in the lab. */
 export interface TriggerContext {

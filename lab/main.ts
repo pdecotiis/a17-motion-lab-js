@@ -1785,7 +1785,7 @@ function renderPageView(params: URLSearchParams): void {
     map: () => MotionMap;
     choice: () => string;
     /** A section that holds the page (see holderOf): the other sections wait, hidden, each start kept here until it lets them go. Null when nothing holds. */
-    held?: { holder: string; starts: (() => void)[] } | null;
+    held?: { holder: string; starts: ((from: number | null) => void)[] } | null;
     /** Stops listening for the holder's release (a replay starts over). */
     stopHold?: () => void;
   }
@@ -1884,14 +1884,15 @@ function renderPageView(params: URLSearchParams): void {
     if (column.held && column.held.holder !== pc.id) {
       wrapper.classList.add('lab-page-item--held');
       column.slots.set(pc.id, { wrapper, observer: null });
-      column.held.starts.push(() => { wrapper.classList.remove('lab-page-item--held'); startSection(column, pc, index, opening, wrapper, shown); });
+      column.held.starts.push(from => { wrapper.classList.remove('lab-page-item--held'); startSection(column, pc, index, opening, wrapper, shown, from ?? 0); });
       return;
     }
     startSection(column, pc, index, opening, wrapper, shown);
   }
 
   // A section's motion, once its markup is in: a version that plays on load starts now; one with an in-view trigger waits (hidden) for the window.
-  function startSection(column: PageColumn, pc: PageComponent, index: number, opening: boolean, wrapper: HTMLElement, shown: { component: string; version: MotionVersion }): void {
+  // `released`: the section was held by the page's opening (holderOf) and is let in now (a time in its own opening, or 0): it comes in at once (see skipLeadIn)
+  function startSection(column: PageColumn, pc: PageComponent, index: number, opening: boolean, wrapper: HTMLElement, shown: { component: string; version: MotionVersion }, released: number | null = null): void {
 
     const target =
       wrapper.querySelector<HTMLElement>('[data-motion-target]') ??
@@ -1903,15 +1904,17 @@ function renderPageView(params: URLSearchParams): void {
       pageHold = opening && !pc.immediate ? pageHoldMs(pageConfig.hold, raw) : 0;
       try { column.anims.set(pc.id, animateElement(target, staggered ? { ...ver, stagger: token } : ver, staggered ? staggerAt : 0)); } finally { pageHold = 0; }
     };
+    // (a section that plays as the page opens, or is in view then, skips its lead-in when it is let in; one scrolled to later plays as it is)
+    const playNow = (staggerAt: number): void => { play(staggerAt); if (released !== null) skipLeadIn(wrapper, released); };
 
     const slot: PageSlot = { wrapper, observer: null };
     column.slots.set(pc.id, slot);
     const trigger = scrollTriggerOf(ver);
-    if (!trigger) { play(index); return; }
+    if (!trigger) { playNow(index); return; }
     // "each": the section is not held back; its elements wait for their own turn (see waitForEach), the root plays now.
     if (trigger.each) {
       eachScroll.set(target, { viewport: column.viewport, threshold: trigger.threshold, once: trigger.once, gapMs: parseMsLocal(String(raw['delay.40'] ?? '40ms')), holdMs: opening && !pc.immediate ? pageHoldMs(pageConfig.hold, raw) : 0 });
-      play(index);
+      playNow(index);
       onViewLeave(() => eachObservers.get(target)?.disconnect());
       return;
     }
@@ -1930,7 +1933,7 @@ function renderPageView(params: URLSearchParams): void {
         if (played && trigger.once) return;
         played = true;
         wrapper.classList.remove('lab-page-item--waiting');
-        play(staggerIndex(index, atOpening));
+        (atOpening ? playNow : play)(staggerIndex(index, atOpening));   // (in view as the page opens: as a section that plays then, see playNow)
         if (trigger.once) observer.disconnect();
       } else if (!trigger.once && played) {
         wrapper.classList.add('lab-page-item--waiting'); // out of view: wait for the next time it enters
@@ -1939,6 +1942,35 @@ function renderPageView(params: URLSearchParams): void {
     observer.observe(wrapper);
     slot.observer = observer;
     onViewLeave(() => observer.disconnect());
+  }
+
+  // A section let in by the one that held the page comes in at once: its version is timed for the page's own opening, so the wait before it moves is skipped
+  // and its parts keep their timing relative to one another. `from` is the moment in the page's own opening that matches the hand-over (the holder says it:
+  // homepage v16's sections come in together once its page has gone white, about 1020ms in): the section jumps to the first motion it starts at or after that
+  // moment (what came before is done), or, when it has none (or no moment is given), to its first motion. A motion that changes
+  // nothing (a version's hold at opacity 1) does not count. Scroll-driven animations are left as they are.
+  // (A version with states starts its entrance once its states have reset, a moment later: the section is looked at again over the next few frames, and only
+  // the motions not yet moved on are moved.)
+  const skippedAnims = new WeakSet<Animation>();
+  function skipLeadIn(el: HTMLElement, from: number): void {
+    skipLeadInNow(el, from);
+    requestAnimationFrame(() => requestAnimationFrame(() => skipLeadInNow(el, from)));
+    for (const ms of [80, 200, 400]) window.setTimeout(() => skipLeadInNow(el, from), ms);
+  }
+  function skipLeadInNow(el: HTMLElement, from: number): void {
+    if (!el.isConnected) return;
+    const anims = el.getAnimations({ subtree: true }).filter(a => a.timeline === document.timeline && a.effect && !skippedAnims.has(a) && a.playState !== 'finished');
+    const changes = (a: Animation): boolean => {
+      const frames = (a.effect as KeyframeEffect).getKeyframes?.() ?? [];
+      const props = new Set(frames.flatMap(f => Object.keys(f).filter(k => !['offset', 'computedOffset', 'easing', 'composite'].includes(k))));
+      return [...props].some(p => new Set(frames.map(f => String(f[p]))).size > 1);
+    };
+    const delays = anims.filter(changes).map(a => Number(a.effect!.getTiming().delay) || 0);
+    if (!delays.length) return;
+    const after = from > 0 ? delays.filter(d => d >= from) : [];
+    const skip = after.length ? Math.min(...after) : Math.min(...delays);
+    if (!(skip > 0)) return;
+    for (const a of anims) { skippedAnims.add(a); a.currentTime = (Number(a.currentTime) || 0) + skip; }
   }
 
   // The section that holds the page, if one does: the first whose version has a trigger with `holdPage: true` (a project trigger that plays the page's opening
@@ -1959,12 +1991,13 @@ function renderPageView(params: URLSearchParams): void {
     column.anims.clear();
     column.grid.innerHTML = '';
     // A section whose version has a trigger with `holdPage: true` holds the page: the other sections wait, hidden, until it sends `lab:release-page` (a bubbling
-    // event from inside it), and then start as the page would have opened (their own delays from that moment). The page's own opening is that section's.
+    // event from inside it), and then come in at once (skipLeadIn). The page's own opening is that section's.
     column.stopHold?.();
     const holder = holderOf(column);
     column.held = holder ? { holder, starts: [] } : null;
     if (holder) {
-      const release = (): void => { const held = column.held; column.held = null; held?.starts.forEach(start => start()); };
+      // (the event may say which moment of the sections' own opening the hand-over is: `detail.from`, ms; see skipLeadIn)
+      const release = (e: Event): void => { const held = column.held; column.held = null; const from = Number((e as CustomEvent<{ from?: number }>).detail?.from); held?.starts.forEach(start => start(Number.isFinite(from) ? from : null)); };
       column.grid.addEventListener('lab:release-page', release, { once: true });
       column.stopHold = () => column.grid.removeEventListener('lab:release-page', release);
     }

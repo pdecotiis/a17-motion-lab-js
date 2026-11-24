@@ -42,8 +42,13 @@ import { PRESETS } from '../lab/lib/entrance-presets.js';
 // With `holdPage: true` too, the scroll scene is the page's opening, over its other sections (held, hidden, by the lab; the trail goes in the page's background
 // slot): once the white card fills the window the page goes back to the top under it, the sections are let in (`lab:release-page`) and open as they would have
 // with the page, and the card fades into the dot field gone light, as the panel does (homepage page version v19). `trail: false`: no trail (the pointer leaves none);
-// `scramble: false`: the headline's lines, marked to scramble in the markup, come in with their real letters. `accentEnd: true` (with `scroll`): the last card (the white card) is an accent pattern of Technology's theme, which fades to the white card as it grows to fill the
-// window. `headline: false`: no headline (the component's CSS hides it). `cardTitles: true`: the bento's first cards are the homepage bento's cards, their title at heading 6 (22px) with the arrow at the bottom (the slides' titles stay large).
+// `releaseFrom` (with `holdPage`): the moment of the page's own opening that the hand-over stands for (homepage v16's sections come in together at 1020ms), so
+// the sections come in at once from there. `scramble: false`: the headline's lines, marked to scramble in the markup, come in with their real letters. `accentEnd: true` (with `scroll`): the last card (the white card) is an accent pattern of Technology's theme (drawn live), which keeps its pattern as it grows to
+// fill the window; once it fills it, it fades out into what follows (the homepage, with `holdPage`). `cardZoom: true` (with `scroll`): in the slides (once the
+// page has scrolled), a click on a focus area's card zooms it to fill the window, as the last card does, holds its colour for a beat (HOLD.card), then fades to
+// the white page with its dot pattern (the page's transition from a card, shown); the page then holds there (a replay starts it again). `cardScroll: true`
+// (with `scroll`): before the page has scrolled, a click on one of the peeking cards glides the page to that card's slide, so the cards move into the bento
+// as the scroll does it. `headline: false`: no headline (the component's CSS hides it). `cardTitles: true`: the bento's first cards are the homepage bento's cards, their title at heading 6 (22px) with the arrow at the bottom (the slides' titles stay large).
 // With `introSweep: true` the trail draws a circle by itself as the page opens, just before the headline (INTRO_SWEEP), and again on a replay.
 // With `shapes: true` the tiles mix portrait (3:4), landscape (4:3) and square shapes, in turn (SHAPES), each about the same area.
 // With `motion: 'jump'` the tiles move as the "jump" of the reference's second demo instead of growing in: each rises into its place from a little below,
@@ -77,7 +82,7 @@ import { PRESETS } from '../lab/lib/entrance-presets.js';
 // What it needs of the component's CSS: the tiles absolutely positioned at the top left of their box (the trail, which may be wider than the component: as wide as
 // the window, so it reaches both edges of a wide one; the pointer is followed anywhere over it), hidden (opacity 0), clipping their content.
 type Bloom = 'open' | 'assemble' | 'dock' | 'bento' | 'peek';
-type Settings = { on: 'pointer-trail'; tile: string; spacing?: number; lag?: number; feature?: string; every?: number; bloom?: Bloom; picture?: string; pattern?: string; motion?: 'scale' | 'jump'; below?: string; scroll?: boolean; shapes?: boolean; introSweep?: boolean; outScale?: number; timing?: string; shuffle?: boolean; panel?: boolean; holdPage?: boolean; trail?: boolean; headline?: boolean; full?: boolean; cardTitles?: boolean; accentEnd?: boolean; scramble?: boolean };
+type Settings = { on: 'pointer-trail'; tile: string; spacing?: number; lag?: number; feature?: string; every?: number; bloom?: Bloom; picture?: string; pattern?: string; motion?: 'scale' | 'jump'; below?: string; scroll?: boolean; shapes?: boolean; introSweep?: boolean; outScale?: number; timing?: string; shuffle?: boolean; panel?: boolean; holdPage?: boolean; trail?: boolean; headline?: boolean; full?: boolean; cardTitles?: boolean; accentEnd?: boolean; scramble?: boolean; releaseFrom?: string; cardZoom?: boolean; cardScroll?: boolean };
 type Rect = { x: number; y: number; w: number; h: number };
 type Point = { x: number; y: number };
 
@@ -105,7 +110,6 @@ const ACCENT_HUE: Record<string, string> = { 1: 'indigo', 2: 'coral', 3: 'periwi
 // Technology's theme 3
 const THEMES: string[][] = [['coral', 'chartreuse', 'green', 'periwinkle'], ['periwinkle', 'chartreuse', 'plum', 'sage'], ['sage', 'chartreuse', 'indigo', 'plum']];
 const colourOf = (hue: string): { hue: string; bg: string; text: string } => PALETTE.find(c => c.hue === hue)!;
-const hueOf = (src: string): string => ACCENT_HUE[/accent-(\d+)/.exec(src)?.[1] ?? ''] ?? src;
 // the photos that are one shot cropped differently, by file name: shotOf gives a photo's shot
 const SAME_SHOT: Record<string, string> = { 'bento-photo-3': 'feature-photo-1', 'scroll-photo-2': 'feature-photo-2' };
 const shotOf = (src: string): string => { const name = /([\w-]+)\.\w+(?:\?.*)?$/.exec(src)?.[1] ?? src; return SAME_SHOT[name] ?? name; };
@@ -116,6 +120,8 @@ const shuffled = <T,>(list: T[]): T[] => { const a = [...list]; for (let i = a.l
 // of the page's speed and are gone after `dim` px; once full the panel lets the page in, then fades (`fade` ms) to the dot field gone light
 const PANEL = { peek: 112, peekAt: 2900, peekMs: 560, margin: 32, radius: 24, lift: 0.7, dim: 190, fade: 600, replay: 4000, settle: 2000 };
 // settle: ms the page is held at the top once it is let in (no scrolling), while the homepage comes in
+// how long a card that has filled the window holds before what follows: a clicked card (`cardZoom`) before the white page, the last card before the homepage
+const HOLD = { card: 500, end: 600 };
 const INTRO_SWEEP = { at: 1200, duration: 650, radius: 0.3, replay: 4000 };
 // `shapes`: each tile takes one of these in turn (a tile's shape, as a multiple of its height in the stylesheet: about the same area each), so the trail mixes them
 const SHAPES = [{ w: 0.75, h: 1 }, { w: 1.15, h: 0.86 }, { w: 0.87, h: 0.87 }, { w: 0.75, h: 1 }, { w: 0.87, h: 0.87 }, { w: 1.15, h: 0.86 }];   // portrait (3:4), landscape (4:3), square
@@ -177,13 +183,15 @@ const trigger: ProjectTrigger = {
     if (bloom !== undefined && (!BLOOMS.includes(bloom) || feature === undefined)) throw new Error(`${id} pointer-trail "bloom" is ${BLOOMS.join(', ')}, and needs "feature"`);
     const { motion, below, scroll, shapes, introSweep } = settings as unknown as Partial<Settings>;
     const { outScale, timing, shuffle, panel, holdPage } = settings as unknown as Partial<Settings>;
-    const { trail, headline, full, cardTitles, accentEnd, scramble } = settings as unknown as Partial<Settings>;
-    for (const [name, value] of [['trail', trail], ['headline', headline], ['full', full], ['cardTitles', cardTitles], ['accentEnd', accentEnd], ['scramble', scramble]] as const) {
+    const { trail, headline, full, cardTitles, accentEnd, scramble, cardZoom, cardScroll } = settings as unknown as Partial<Settings>;
+    for (const [name, value] of [['trail', trail], ['headline', headline], ['full', full], ['cardTitles', cardTitles], ['accentEnd', accentEnd], ['scramble', scramble], ['cardZoom', cardZoom], ['cardScroll', cardScroll]] as const) {
       if (value !== undefined && typeof value !== 'boolean') throw new Error(`${id} pointer-trail "${name}" is true or false`);
     }
     if (panel !== undefined && typeof panel !== 'boolean') throw new Error(`${id} pointer-trail "panel" is true (a white panel comes up over the dark as the page scrolls and fills the window) or false`);
     if (holdPage !== undefined && typeof holdPage !== 'boolean') throw new Error(`${id} pointer-trail "holdPage" is true (the page's other sections wait for the panel to fill the window) or false`);
     if (shuffle !== undefined && typeof shuffle !== 'boolean') throw new Error(`${id} pointer-trail "shuffle" is true (the scroll bento's colours, patterns, photos and the white card's place change on each load) or false`);
+    const { releaseFrom } = settings as unknown as Partial<Settings>;
+    if (releaseFrom !== undefined && typeof releaseFrom !== 'string') throw new Error(`${id} pointer-trail "releaseFrom" is a duration token or a time ("1020ms"): the moment of the page's own opening that the hand-over stands for`);
     if (timing !== undefined && (typeof timing !== 'string' || !(timing in PRESETS))) throw new Error(`${id} pointer-trail "timing" is an entrance preset whose move and fade the tiles take (${Object.keys(PRESETS).join(', ')})`);
     if (outScale !== undefined && (typeof outScale !== 'number' || outScale <= 0 || outScale > 1)) throw new Error(`${id} pointer-trail "outScale" is the scale a tile shrinks to as it goes, above 0 and up to 1, such as 0.6 (0.2 by default)`);
     if (introSweep !== undefined && typeof introSweep !== 'boolean') throw new Error(`${id} pointer-trail "introSweep" is true (the trail draws a circle by itself as the page opens) or false`);
@@ -196,7 +204,7 @@ const trigger: ProjectTrigger = {
   },
 
   attach(settings, ctx) {
-    const { tile, spacing = 80, lag = 0.1, feature, every = 10, bloom, picture = 'feature-picture', pattern = 'feature-pattern', motion = 'scale', below: belowName, scroll = false, shapes = false, introSweep = false, outScale = 0.2, timing, shuffle = false, panel = false, holdPage = false, trail: trailOn = true, headline: headlineOn = true, full = false, cardTitles = false, accentEnd = false, scramble: scrambleOn = true } = settings as unknown as Settings;
+    const { tile, spacing = 80, lag = 0.1, feature, every = 10, bloom, picture = 'feature-picture', pattern = 'feature-pattern', motion = 'scale', below: belowName, scroll = false, shapes = false, introSweep = false, outScale = 0.2, timing, shuffle = false, panel = false, holdPage = false, trail: trailOn = true, headline: headlineOn = true, full = false, cardTitles = false, accentEnd = false, scramble: scrambleOn = true, releaseFrom, cardZoom = false, cardScroll = false } = settings as unknown as Settings;
     // `timing`: the entrance preset whose move and fade the tiles use
     const timingPreset = timing ? PRESETS[timing] : undefined;
     const presetTiming = timingPreset ? {
@@ -209,6 +217,8 @@ const trigger: ProjectTrigger = {
     if (cardTitles) root.setAttribute('data-trail-card-titles', '');
     if (scroll && full) root.setAttribute('data-trail-full', '');
     if (scroll && accentEnd) root.setAttribute('data-trail-accent-end', '');
+    if (scroll && cardZoom) root.setAttribute('data-trail-card-zoom', '');
+    if (scroll && cardScroll) root.setAttribute('data-trail-card-scroll', '');
     // `scramble: false`: the headline's lines move (line by line) without their letters scrambling (the markup marks them for it)
     const unscrambled = scrambleOn ? [] : [...root.querySelectorAll<HTMLElement>('.homepage-trail__headline [data-scramble]')];
     unscrambled.forEach(el => el.removeAttribute('data-scramble'));
@@ -216,7 +226,7 @@ const trigger: ProjectTrigger = {
     if (scroll) root.setAttribute('data-trail-scroll', '');
     // `scroll` with `holdPage`: the trail is the page's opening over its other sections (held, hidden, by the lab): its slot is held to the top of the page window,
     // covering the page's whole width, and the scroll is the page's own, made long enough for the scene (the grid's min-height) until the white card hands over
-    const over = scroll && holdPage;
+    const over = scroll && holdPage && !!root.closest('.lab-page-grid');   // (on a page only: alone, in the component view, the scene keeps its own length)
     // (found when needed: the lab may attach the trail before its section is on the page, and a replay may build the page again)
     let gridCache: HTMLElement | null = null;
     const gridEl = (): HTMLElement | null => over ? (gridCache?.isConnected && gridCache.contains(root) ? gridCache : (gridCache = root.closest<HTMLElement>('.lab-page-grid'))) : null;
@@ -230,6 +240,8 @@ const trigger: ProjectTrigger = {
       root.style.setProperty('--trail-width', px(grid.offsetWidth));
     };
     if (over) { root.setAttribute('data-trail-over', ''); fitGrid(); }
+    // `releaseFrom`: the moment of the page's own opening that the hand-over stands for, sent with `lab:release-page` (the lab starts the sections from there)
+    const releaseDetail = releaseFrom ? { from: msOf(releaseFrom, ctx.raw) } : {};
     // the window's height (the stylesheet's --window: the page window's, whatever the component's own height is), measured again whenever it changes (the lab
     // going to preview mode, the browser resized): everything the scroll scenes place is worked out from it
     const probe = document.createElement('div');
@@ -572,7 +584,7 @@ const trigger: ProjectTrigger = {
     function measureScene(): void {
       if (bloom === 'peek') { const cell = peekRect(0, 'picture'); root.style.height = px(cell.y + cell.h + PEEK.margin); }
       pinAt = full ? 0 : viewH - SCROLL.peek - SCROLL.inset;
-      pushEnd = pinAt + viewH * (full ? SCROLL.fullPush : SCROLL.push); photoEnd = pushEnd + viewH * SCROLL.photo;
+      pushEnd = pinAt + viewH * (full ? SCROLL.fullPush : SCROLL.push); photoEnd = pushEnd + (full ? viewH * SCROLL.photo : 0);   // (the peeking cards: the photo opens with the pattern, so no scroll of its own)
       bStart = photoEnd + viewH * SCROLL.rest; bEnd = bStart + viewH * SCROLL.move; cStart = bEnd + viewH * SCROLL.rest; cEnd = cStart + viewH * SCROLL.move;
       dStart = cEnd + viewH * SCROLL.rest; dEnd = dStart + viewH * SCROLL.grow; eEnd = dEnd + viewH * SCROLL.fade;
       if (!scroll) return;
@@ -625,8 +637,10 @@ const trigger: ProjectTrigger = {
       // share (Technology: theme 1 and 3's; Trading: theme 1 and 2's, not Technology's); Machine Learning and the first pattern take theme 1's other two; Trading's
       // two patterns take theme 2 colours that neither card next to them in the moves has (Machine Learning's, Technology's)
       const srcs = (sel: string): string[] => [...new Set([...root.querySelectorAll<HTMLImageElement>(sel)].map(img => img.src).filter(Boolean))];
-      const accents = srcs('[data-motion="tile"] img').filter(src => /accent-/.test(src));
-      const patternIn = (hue: string): string | undefined => shuffled(accents.filter(src => hueOf(src) === hue))[0];
+      // the accent patterns, by their mark (`data-accent`: which accent, drawn live by accent-pattern.ts; its file name may be lost in a packed copy)
+      const accentList = [...new Map([...root.querySelectorAll<HTMLImageElement>('[data-motion="tile"] img[data-accent]')].map(img => [img.dataset.accent!, img.src] as const)).entries()];
+      const accents = accentList.map(([, src]) => src);
+      const patternIn = (hue: string): [string, string] | undefined => shuffled(accentList.filter(([key]) => ACCENT_HUE[key] === hue))[0];
       const [t1, t2, t3] = THEMES as [string[], string[], string[]];
       const first = (list: string[]): string => shuffled(list)[0]!;
       const teHue = first(t1.filter(h => t3.includes(h)));
@@ -637,11 +651,13 @@ const trigger: ProjectTrigger = {
       // (`accentEnd`: the last card's pattern, a theme 3 colour that is not Technology's card's nor one of Trading's patterns, which it follows)
       const endHue = shuffled(t3.filter(h => h !== teHue && !t2Patterns.slice(0, 2).includes(h)))[0] ?? shuffled(t3.filter(h => h !== teHue))[0]!;
       const patterns = [patternIn(p1Hue), patternIn(t2Patterns[0]!), patternIn(t2Patterns[1]!), patternIn(endHue)];
-      [slabs.pattern, slabs.pattern2, slabs.pattern4, slabs.pattern3].forEach((el, k) => { const img = el?.querySelector('img'); if (img && patterns[k]) img.src = patterns[k]!; });
-      slabs.pattern3?.style.setProperty('--trail-end-colour', colourOf(endHue).bg);   // (the flat colour it becomes as it grows)
+      [slabs.pattern, slabs.pattern2, slabs.pattern4, slabs.pattern3].forEach((el, k) => { const img = el?.querySelector('img'), chosen = patterns[k]; if (img && chosen) { img.dataset.accent = chosen[0]; img.src = chosen[1]; } });
       // one photo per shot (two of the files are the same shot cropped differently: SAME_SHOT), so no shot shows twice on one screen; with more cells than shots the
       // last cell of the first bento (Technology's photo) repeats a shot of Technology's slide, the furthest away, in its other crop when it has one
       const pool = srcs('[data-motion="feature-picture"] img, [data-motion="bento-picture"] img, [data-slab^="photo"] img');
+      // every picture it can draw is loaded now, even those it did not draw this time (hidden pictures may never load by themselves), so a copy of the page
+      // that packs in the files the page loads has them all
+      for (const src of [...pool, ...accents]) { const img = new Image(); img.src = src; }
       const byShot = new Map<string, string[]>();
       for (const src of pool) { const key = shotOf(src); byShot.set(key, [...(byShot.get(key) ?? []), src]); }
       const photos = shuffled([...byShot.values()].map(list => shuffled(list)[0]!));
@@ -704,8 +720,9 @@ const trigger: ProjectTrigger = {
         let x = SCROLL.inset;
         const xs = boxes.map(b => { const at = x; x += b * scale; return at; });
         const width = (k: number): number => Math.max(0, boxes[k]! * scale - Math.min(GAP, w[k]!));
-        // the photo opens down from the top of the pattern's column
-        const q = clamp01((scrolled - pushEnd) / (photoEnd - pushEnd)), photoH = q * (h - GAP) / 2, gap = Math.min(GAP, photoH);
+        // the photo over the pattern in their column: with the peeking cards it comes in with the pattern, the column opening with both in it (half each), so
+        // the slide forms in one movement; with `full` it opens down from the top of the column once the push is done
+        const q = full ? clamp01((scrolled - pushEnd) / (photoEnd - pushEnd)) : 1, photoH = q * (h - GAP) / 2, gap = Math.min(GAP, photoH);
         place(slabs.photo, xs[1]!, top, width(1), photoH);
         place(slabs.pattern, xs[1]!, top + photoH + gap, width(1), h - photoH - gap);
         if (full) {
@@ -779,10 +796,8 @@ const trigger: ProjectTrigger = {
       const d = clamp01((scrolled - dStart) / (dEnd - dStart)), e = clamp01((scrolled - dEnd) / (eEnd - dEnd));
       const endCell = slabs.pattern3, endImg = endCell?.firstElementChild as HTMLElement | null;
       techOrder.forEach((el, k) => { if (el !== endCell) fit(el, px(techCells[k]!.open.w), px(half), { x: 'left', y: 'top' }); });
-      // `accentEnd`: the last card is an accent pattern; as soon as it starts to grow the pattern goes, leaving one flat card of its colour, which fades to the white
-      // card under it, white by the time it fills the window
-      if (accentEnd && endImg) Object.assign(endImg.style, { width: '100%', height: '100%', left: '0', top: '0', opacity: String(1 - clamp01(d / 0.12)) });
-      if (accentEnd && endCell) endCell.style.setProperty('--trail-end-flat', String(1 - clamp01((d - 0.25) / 0.65)));
+      // `accentEnd`: the last card is an accent pattern, and stays one all the way as it grows (the card a window onto the pattern, which holds still)
+      if (accentEnd && endImg) Object.assign(endImg.style, { width: '100%', height: '100%', left: '0', top: '0', opacity: '1' });
       if (d > 0 && endCell) {
         const at = techCells[techOrder.indexOf(endCell)]!, from = { x: at.open.x, y: at.y, w: at.open.w, h: half }, ease = d * d * (3 - 2 * d);
         place(endCell, lerp(from.x, 0, ease), lerp(from.y, 0, ease), lerp(from.w, W, ease), lerp(from.h, viewH, ease));
@@ -801,7 +816,69 @@ const trigger: ProjectTrigger = {
     };
     // `over`: the white card fills the window, so the homepage comes in under it as with the panel (v9): the page goes back to the top (unseen) and is held there a
     // moment, the page's sections are let in (`lab:release-page`) and open as they would have with the page, the dot field goes light and the card fades into it
-    let unlockTimer = 0, unlockNow = (): void => {}, wasOnPage = false;
+    let unlockTimer = 0, releaseTimer = 0, unlockNow = (): void => {}, wasOnPage = false;
+    // `cardZoom`: a click on a focus area's card in the slides zooms it to fill the window (its words go first, 280ms), while the dark dot field around it turns
+    // to the light one (the white page with its dot pattern), then it fades out into it (450ms). The page holds there: no more scrolling, the scene stays (a replay starts it again).
+    let navigated = false, stopZoomLock = (): void => {};
+    const zoomFrom = (card: HTMLElement): void => {
+      if (navigated || released || !scrolledAway || card.style.visibility === 'hidden' || card.offsetWidth < 40) return;
+      navigated = true; pointer = null;
+      root.setAttribute('data-trail-navigated', '');
+      const scrollerEl = scroller === window ? document.scrollingElement as HTMLElement : scroller as HTMLElement;
+      const overflow = scrollerEl.style.overflowY;
+      scrollerEl.style.overflowY = 'hidden';
+      // (a lock outlives nothing: once the lab has built the page again, a replay, this scene is gone and its lock lets go at the first wheel)
+      const stop = (ev: Event): void => { if (!root.isConnected) { scrollerEl.removeEventListener('wheel', stop); scrollerEl.removeEventListener('touchmove', stop); return; } ev.preventDefault(); };
+      scrollerEl.addEventListener('wheel', stop, { passive: false });
+      scrollerEl.addEventListener('touchmove', stop, { passive: false });
+      stopZoomLock = () => { scrollerEl.style.overflowY = overflow === 'hidden' ? '' : overflow; scrollerEl.removeEventListener('wheel', stop); scrollerEl.removeEventListener('touchmove', stop); stopZoomLock = () => {}; };
+      const rate = ctx.playbackRate(), ms = (msOf('duration.280', ctx.raw) || 280) / rate, easing = easingOf('easing.expressive-standard', ctx.raw);
+      const panelEl = card.offsetParent as HTMLElement | null, W = panelEl?.offsetWidth ?? card.offsetWidth;
+      // the words go first, quickly; the card comes to the front and grows from where it is to the whole window, its corners going square
+      for (const el of card.querySelectorAll<HTMLElement>('p, .homepage-trail__slab-circle')) el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 150 / rate, fill: 'forwards' });
+      card.style.zIndex = '3';
+      const face = card.querySelector<HTMLElement>('.homepage-trail__slab-face');
+      const radius = (el: HTMLElement | null): void => { el?.animate([{ borderRadius: getComputedStyle(el).borderRadius }, { borderRadius: '0px' }], { duration: ms, easing, fill: 'forwards' }); };
+      radius(card); radius(face);
+      const grow = card.animate([
+        { left: card.style.left, top: card.style.top, width: card.style.width, height: card.style.height },
+        { left: '0px', top: '0px', width: px(W), height: px(viewH) },
+      ], { duration: ms, easing, fill: 'forwards' });
+      // the dark dot field turns to the light one as the card grows, so the window round it is already the white page when the card fills it
+      if (lightsEl) {
+        const begin = performance.now(), from = Number(lightsAnim?.currentTime ?? 0) / 1000;
+        const turn = (now: number): void => {
+          if (!navigated) return;
+          const t = Math.min(1, (now - begin) / ms), eased = t * t * (3 - 2 * t);
+          setLights(from + (1 - from) * eased);
+          if (t < 1) requestAnimationFrame(turn);
+        };
+        requestAnimationFrame(turn);
+      }
+      void grow.finished.then(() => {
+        if (!navigated) return;
+        // full: under it the other cards go, and it fades into the white page
+        for (const el of Object.values(slabs)) if (el && el !== card) el.style.visibility = 'hidden';
+        setLights(1);
+        card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450 / rate, delay: HOLD.card / rate, easing: 'ease-out', fill: 'forwards' });   // (its colour held a beat)
+      }).catch(() => {});
+    };
+    // `cardScroll`: a peeking card, clicked before the page has scrolled, glides the page to its slide (Machine Learning's once its photo is open, Trading's,
+    // Technology's), and the cards move there with the scroll
+    const scrollToSlide = (card: HTMLElement): void => {
+      const at = card === slabs.ml ? photoEnd : card === slabs.trading ? bEnd : cEnd;
+      const zoom = root.getBoundingClientRect().width / (root.offsetWidth || 1) || 1;
+      const behavior: ScrollBehavior = ctx.reducedMotion() ? 'auto' : 'smooth';
+      if (over) { (scroller === window ? window : scroller as HTMLElement).scrollTo({ top: at * zoom, behavior }); return; }
+      const top = scroller === window ? 0 : (scroller as HTMLElement).getBoundingClientRect().top, scrolled = Math.max(0, (top - root.getBoundingClientRect().top) / zoom);
+      (scroller === window ? window : scroller as HTMLElement).scrollBy({ top: (at - scrolled) * zoom, behavior });
+    };
+    const zoomCards = cardZoom || cardScroll ? [slabs.ml, slabs.trading, slabs.tech].filter((el): el is HTMLElement => Boolean(el)) : [];
+    const zoomOff = zoomCards.map(card => {
+      const on = (): void => { if (scrolledAway) { if (cardZoom) zoomFrom(card); } else if (cardScroll && !navigated && !released) scrollToSlide(card); };
+      card.addEventListener('click', on);
+      return () => card.removeEventListener('click', on);
+    });
     const handOff = (): void => {
       if (released || !root.isConnected) return;
       released = true; pointer = null;
@@ -814,26 +891,30 @@ const trigger: ProjectTrigger = {
       scrollerEl.scrollTop = 0;
       const overflow = scrollerEl.style.overflowY;
       scrollerEl.style.overflowY = 'hidden';
-      const stop = (ev: Event): void => ev.preventDefault();
+      const stop = (ev: Event): void => { if (!root.isConnected) { scrollerEl.removeEventListener('wheel', stop); scrollerEl.removeEventListener('touchmove', stop); return; } ev.preventDefault(); };
       scrollerEl.addEventListener('wheel', stop, { passive: false });
       scrollerEl.addEventListener('touchmove', stop, { passive: false });
-      const unlock = (): void => { scrollerEl.style.overflowY = overflow === 'hidden' ? '' : overflow; scrollerEl.removeEventListener('wheel', stop); scrollerEl.removeEventListener('touchmove', stop); scrollerEl.scrollTop = 0; unlockNow = () => {}; };
+      // (after a replay the page is the new scene's: only the listeners go, its scroll and overflow are left alone)
+      const unlock = (): void => { if (!root.isConnected) { scrollerEl.removeEventListener('wheel', stop); scrollerEl.removeEventListener('touchmove', stop); unlockNow = () => {}; return; } scrollerEl.style.overflowY = overflow === 'hidden' ? '' : overflow; scrollerEl.removeEventListener('wheel', stop); scrollerEl.removeEventListener('touchmove', stop); scrollerEl.scrollTop = 0; unlockNow = () => {}; };
       unlockNow = unlock;
       unlockTimer = window.setTimeout(unlock, PANEL.settle / ctx.playbackRate());
-      root.dispatchEvent(new CustomEvent('lab:release-page', { bubbles: true }));
       const rate = ctx.playbackRate();
-      // the field goes light first, under the full card (unseen), then the card fades into it: white to white with the dots coming through
+      // the field goes light under the full card (unseen); the card holds its colour and pattern a beat (HOLD.end), then the homepage comes in as it fades out
       setLights(0);
       if (lightsAnim) { lightsAnim.playbackRate = (1000 / 150) * rate; lightsAnim.play(); }
-      endCell?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: PANEL.fade / rate, delay: 300 / rate, easing: 'ease-out', fill: 'forwards' });
+      releaseTimer = window.setTimeout(() => {
+        if (!root.isConnected) return;
+        root.dispatchEvent(new CustomEvent('lab:release-page', { bubbles: true, detail: releaseDetail }));
+        endCell?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: PANEL.fade / rate, easing: 'ease-out', fill: 'forwards' });
+      }, HOLD.end / rate);
     };
-    const onScroll = (): void => {
-      if (scrollFrame) return;
-      scrollFrame = requestAnimationFrame(() => {
-        scrollFrame = 0;
+    // the scene is placed as the page scrolls, in the scroll event itself (a browser sends one a frame, before the frame's animation callbacks), so
+    // whatever draws over the cards in that frame (the live accent patterns) sees them where they are, not where they were a frame ago
+    const placeScene = (): void => {
+        cancelAnimationFrame(scrollFrame); scrollFrame = 0;
         // a trail whose section has left the page (the lab builds the page again on a replay) stops listening, so it never moves the page under the new one
         if (root.isConnected) wasOnPage = true; else { if (wasOnPage) scroller.removeEventListener('scroll', onScroll); return; }
-        if (released) return;   // (`over`: handed over to the page)
+        if (released || navigated) return;   // (`over`: handed over to the page; `cardZoom`: gone to a card's page)
         if (over) { holdLength(); fitGrid(); }
         const r = root.getBoundingClientRect(), zoom = r.width / (root.offsetWidth || 1) || 1;
         const top = scroller === window ? 0 : (scroller as HTMLElement).getBoundingClientRect().top;
@@ -845,9 +926,11 @@ const trigger: ProjectTrigger = {
         scrolledAway = scrolled > SCROLL.off;   // the trail stops once the page has scrolled down, and starts again back at the top
         root.toggleAttribute('data-trail-scrolled', scrolledAway);   // (and the first bento's cards stop answering the pointer)
         if (scrolledAway) pointer = null;
-      });
     };
-    if (scroll) { scroller.addEventListener('scroll', onScroll, { passive: true }); onScroll(); relayout = onScroll; }
+    const onScroll = (): void => placeScene();
+    // (a window resize and the first placing wait for the next frame, once the page is laid out)
+    const placeSoon = (): void => { if (!scrollFrame) scrollFrame = requestAnimationFrame(placeScene); };
+    if (scroll) { scroller.addEventListener('scroll', onScroll, { passive: true }); placeSoon(); relayout = placeSoon; }
     if (over) window.addEventListener('resize', fitGrid);
 
     // `introSweep`: the circle the trail draws by itself as the page opens, a point a frame round the middle of the window, fed to the trail as a pointer would be
@@ -907,17 +990,17 @@ const trigger: ProjectTrigger = {
         scrollerEl.scrollTop = 0;
         const overflow = scrollerEl.style.overflowY;
         scrollerEl.style.overflowY = 'hidden';
-        const stop = (e: Event): void => e.preventDefault();
+        const stop = (e: Event): void => { if (!root.isConnected) { scrollerEl.removeEventListener('wheel', stop); scrollerEl.removeEventListener('touchmove', stop); return; } e.preventDefault(); };
         scrollerEl.addEventListener('wheel', stop, { passive: false });
         scrollerEl.addEventListener('touchmove', stop, { passive: false });
         unlockTimer = window.setTimeout(unlock, PANEL.settle / ctx.playbackRate());
-        function unlock(): void { scrollerEl.style.overflowY = overflow === 'hidden' ? '' : overflow; scrollerEl.removeEventListener('wheel', stop); scrollerEl.removeEventListener('touchmove', stop); scrollerEl.scrollTop = 0; unlockNow = () => {}; }
+        function unlock(): void { if (!root.isConnected) { scrollerEl.removeEventListener('wheel', stop); scrollerEl.removeEventListener('touchmove', stop); unlockNow = () => {}; return; } scrollerEl.style.overflowY = overflow === 'hidden' ? '' : overflow; scrollerEl.removeEventListener('wheel', stop); scrollerEl.removeEventListener('touchmove', stop); scrollerEl.scrollTop = 0; unlockNow = () => {}; }
         unlockNow = unlock;
-        root.dispatchEvent(new CustomEvent('lab:release-page', { bubbles: true }));
+        root.dispatchEvent(new CustomEvent('lab:release-page', { bubbles: true, detail: releaseDetail }));
         const rate = ctx.playbackRate();
         // the field goes light first, under the full panel (unseen), then the panel fades into it: white to white with the dots coming through
         lights?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150 / rate, fill: 'forwards' });
-        sheet?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: PANEL.fade / rate, delay: 300 / rate, easing: 'ease-out', fill: 'forwards' });
+        sheet?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: PANEL.fade / rate, easing: 'ease-out', fill: 'forwards' });   // (at once: the homepage comes in as it goes)
       };
       // the peek: 0 (below the window) to 1 (its top `peek` above the bottom), played once the headline and the logo are in, and again on a replay
       let peekT = 0, peekTimer = 0, peekFrame = 0, peekedAt = -Infinity, unlockTimer = 0, unlockNow = (): void => {};
@@ -1010,11 +1093,15 @@ const trigger: ProjectTrigger = {
       root.removeAttribute('data-trail-bloom');
       root.style.removeProperty('height');
       if (scroll) { scroller.removeEventListener('scroll', onScroll); cancelAnimationFrame(scrollFrame); for (const v of ['--trail-lift', '--trail-dim']) root.style.removeProperty(v); }
-      if (over) { window.clearTimeout(unlockTimer); unlockNow(); window.removeEventListener('resize', fitGrid); gridEl()?.style.removeProperty('min-height'); slabs.pattern3?.getAnimations().forEach(an => an.cancel()); lightsAnim?.cancel(); root.removeAttribute('data-trail-over'); root.removeAttribute('data-trail-released'); }
+      zoomOff.forEach(off => off()); stopZoomLock(); navigated = false; root.removeAttribute('data-trail-navigated');
+      for (const el of zoomCards) { el.getAnimations({ subtree: true }).forEach(an => an.cancel()); el.style.removeProperty('z-index'); }
+      if (over) { window.clearTimeout(unlockTimer); window.clearTimeout(releaseTimer); unlockNow(); window.removeEventListener('resize', fitGrid); gridEl()?.style.removeProperty('min-height'); slabs.pattern3?.getAnimations().forEach(an => an.cancel()); lightsAnim?.cancel(); root.removeAttribute('data-trail-over'); root.removeAttribute('data-trail-released'); }
 
       root.removeAttribute('data-trail-scroll');
       root.removeAttribute('data-trail-full');
       root.removeAttribute('data-trail-accent-end');
+      root.removeAttribute('data-trail-card-zoom');
+      root.removeAttribute('data-trail-card-scroll');
       root.removeAttribute('data-trail-scrolled');
       unscrambled.forEach(el => el.setAttribute('data-scramble', ''));
     };
