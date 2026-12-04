@@ -34,7 +34,7 @@
 .card-routing-slideshow__fill--row > .card-routing-slideshow__card { flex: 1 1 0; min-width: 0; position: relative; overflow: hidden; border-radius: var(--size-24); }   /* the intro's three cards */
 /* the small card (look B, and the intro's cards): a title at the top, an arrow at the bottom */
 .card-routing-slideshow__route { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: var(--size-24); box-sizing: border-box; }
-.card-routing-slideshow__title { margin: 0; font-family: var(--heading-family); font-weight: var(--heading-weight); font-size: var(--font-size-20); line-height: 1.3; color: inherit; }
+.card-routing-slideshow__title { margin: 0; font-family: var(--heading-family); font-weight: var(--heading-weight); font-size: var(--font-size-22); line-height: 1.3; color: inherit; }
 .card-routing-slideshow__arrow { display: block; flex: none; width: 24px; height: 24px; }
 /* the big card (look A): the pattern, a large title and a line of copy. It is as big as the card at its biggest and does not reflow as the card shrinks: it is anchored to the edge the card keeps
    (the bottom for the trading card, whose row opens above it), and fades out as the small card's content fades in */
@@ -43,8 +43,8 @@
 .card-routing-slideshow__feature--top { top: 0; }
 .card-routing-slideshow__feature--bottom { bottom: 0; }
 .card-routing-slideshow__feature-art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
-.card-routing-slideshow__feature-title { position: relative; margin: 0; font-family: var(--heading-family); font-weight: var(--heading-weight); font-size: var(--font-size-42); line-height: 1.3; color: inherit; }
-.card-routing-slideshow__feature-copy { position: absolute; left: var(--size-32); bottom: var(--size-32); width: calc(100% - 2 * var(--size-32)); margin: 0; font-family: var(--body-family); font-size: var(--font-size-14); line-height: 1.5; color: inherit; }
+.card-routing-slideshow__feature-title { position: relative; margin: 0; font-family: var(--heading-family); font-weight: var(--heading-weight); font-size: var(--font-size-44); line-height: 1.3; color: inherit; }
+.card-routing-slideshow__feature-copy { position: absolute; left: var(--size-32); bottom: var(--size-32); width: calc(100% - 2 * var(--size-32)); margin: 0; font-family: var(--body-family); font-weight: var(--body-weight); font-size: var(--font-size-16); line-height: 1.5; color: inherit; letter-spacing: 0.015em; }
 
 /* the bar under the stage: the pagination arrows and the play / pause button at the left, the black pill of bullets at the right, floating at the bottom of the window like the shuffle button */
 .card-routing-slideshow__bar { display: flex; align-items: center; height: 72px; padding-top: 24px; box-sizing: border-box; }

@@ -7,14 +7,15 @@
   padding: 128px 32px 32px;
   background: var(--background-default);
   color: var(--text-secondary);
-  font-family: var(--body-family);
+  font-family: var(--ui-sans-family);
+  font-weight: var(--ui-sans-weight);   /* the links ui/2 (16px, 150%), the legal text ui/5 (16px, 130%), both Roobert at 450 */
 }
 .footer__links { display: flex; align-items: center; gap: 24px; height: 48px; }
-.footer__link { color: inherit; font-size: 16px; line-height: 24px; text-decoration: none; }
+.footer__link { color: inherit; font-size: 16px; line-height: 24px; text-decoration: none; letter-spacing: 0.015em; }
 .footer__top {
   position: absolute; top: 128px; right: 32px;
   display: flex; align-items: center; justify-content: center;
   width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%;
   background: var(--background-secondary); color: var(--text-default); cursor: pointer;
 }
-.footer__legal { margin: 32px 0 0; max-width: 1072px; font-size: 14px; line-height: 18px; }
+.footer__legal { margin: 32px 0 0; max-width: 1072px; font-size: 16px; line-height: 21px; letter-spacing: 0.015em; }

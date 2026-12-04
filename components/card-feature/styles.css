@@ -125,17 +125,19 @@
   margin: 0;
   font-family: var(--label-family);
   font-weight: var(--label-weight);
-  font-size: var(--font-size-14);
+  font-size: var(--font-size-16);
   line-height: 1.5;
   color: var(--text-secondary-alpha);
   white-space: nowrap;
+  font-variation-settings: "MONO" 100;
+  letter-spacing: 0.015em;
 }
 
 .card-feature__title {
   margin: 0;
   font-family: var(--heading-family);
   font-weight: var(--heading-weight);
-  font-size: var(--font-size-32);
+  font-size: var(--font-size-34);
   line-height: 1.3;
   color: var(--text-default);
 }
@@ -145,9 +147,10 @@
   width: 100%;
   font-family: var(--body-family);
   font-weight: var(--body-weight);
-  font-size: var(--font-size-16);
+  font-size: var(--font-size-18);
   line-height: 1.5;
   color: var(--text-default);
+  letter-spacing: 0.015em;
 }
 
 .card-feature__action {

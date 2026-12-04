@@ -4,8 +4,9 @@ import { v6 } from './v6.js';
 
 // v9: v6's opening and trail (the full logo alone, the circle of pictures, then the headline, centred, with no scramble, and the logo top left), then a white panel peeks
 // in from the bottom (the Figma storyboard, home 24622:47635 to 24622:47882): hidden at first, it rises 112px from below the window at 2900ms (560ms, easing out),
-// 32px from the sides, its top corners rounded and its bottom ones square. As the page scrolls it rises with it while its margins and corners go in a straight
-// line with the scroll, so it fills the window's width and height together, in one movement; the headline and the logo lift and fade. Then the homepage comes in: the page goes back to the top under the panel and its sections, held until now, open as they do in page
+// 32px from the sides, its top corners rounded and its bottom ones square. As the page scrolls it rises with it, 32px from the sides all the way; near the top
+// its bottom lifts off the window's edge and its bottom corners round, so it stops 32px from every edge, holds a beat, then snaps (250ms) to the whole window,
+// its corners square; the headline and the logo lift and fade. Then the homepage comes in: the page goes back to the top under the panel and its sections, held until now, open as they do in page
 // version v16 (header, nav and bento together), while the panel fades to the dot field gone light, their background. It holds the page (`holdPage`): use it in the
 // page's background slot (homepage page version v20).
 const base = forkVersion(v6, 'v9', 'White panel scroll');

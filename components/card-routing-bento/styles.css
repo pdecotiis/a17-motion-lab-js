@@ -38,7 +38,7 @@
   width: 100%;
   font-family: var(--heading-family);
   font-weight: var(--heading-weight);
-  font-size: var(--font-size-20);
+  font-size: var(--font-size-22);
   line-height: 1.3;
   color: var(--text-on-accent-primary);
 }

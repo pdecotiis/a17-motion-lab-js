@@ -19,7 +19,7 @@
 .card-routing-shuffle__cell--yellow { background: var(--background-accent-1); }
 .card-routing-shuffle__cell--indigo { background: var(--background-accent-3); }
 .card-routing-shuffle__cell--green { background: var(--background-accent-2); }
-.card-routing-shuffle__title { margin: 0; font-family: var(--heading-family); font-weight: var(--heading-weight); font-size: var(--font-size-20); line-height: 1.3; color: var(--text-on-accent-1); }
+.card-routing-shuffle__title { margin: 0; font-family: var(--heading-family); font-weight: var(--heading-weight); font-size: var(--font-size-22); line-height: 1.3; color: var(--text-on-accent-1); }
 .card-routing-shuffle__cell--orange .card-routing-shuffle__title { color: var(--text-on-accent-primary); }
 .card-routing-shuffle__cell--indigo .card-routing-shuffle__title { color: var(--text-on-accent-3); }
 .card-routing-shuffle__cell--green .card-routing-shuffle__title { color: var(--text-on-accent-2); }
@@ -40,7 +40,8 @@
 .card-routing-shuffle__float { position: sticky; bottom: 32px; z-index: 2; height: 0; }   /* it lets go on the bottom edge of the bar, level with the arrows */
 .card-routing-shuffle__shuffle {
   position: absolute; right: 0; bottom: 0; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 24px 0 20px; border: 0; border-radius: var(--radius-full);
-  background: var(--background-inverse); color: var(--text-inverse); font-family: var(--body-family); font-size: var(--font-size-16); line-height: 24px; cursor: pointer;
+  background: var(--background-inverse); color: var(--text-inverse); font-family: var(--body-family); font-weight: var(--ui-sans-weight); font-size: var(--font-size-18); line-height: 24px; cursor: pointer;
+  letter-spacing: 0.015em;
 }
 /* The ring is a timer: it fills over the interval (5s, the same as the version's interval trigger) and then the bento goes to the next arrangement by itself; a
    click on the button goes there at once and the ring starts again. It restarts because the animation's name changes with the state (the root's data-state),

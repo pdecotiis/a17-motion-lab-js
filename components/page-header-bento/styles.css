@@ -60,20 +60,22 @@
   margin: 0;
   font-family: var(--label-family);
   font-weight: var(--label-weight);
-  font-size: var(--font-size-14);
+  font-size: var(--font-size-16);
   line-height: 1.5;
   color: var(--text-on-accent-secondary-primary);
   white-space: nowrap;
   text-box: trim-both cap alphabetic;
+  font-variation-settings: "MONO" 100;
+  letter-spacing: 0.015em;
 }
 
 .page-header-bento__title {
   margin: 0;
   font-family: var(--heading-family);
   font-weight: var(--heading-weight);
-  font-size: var(--font-size-42);
+  font-size: var(--font-size-44);
   line-height: 1.3;
-  letter-spacing: -0.42px;
+  letter-spacing: 0;
   color: var(--text-on-accent-primary);
 }
 
@@ -82,9 +84,10 @@
   width: 100%;
   font-family: var(--ui-sans-family);
   font-weight: var(--ui-sans-weight);
-  font-size: var(--font-size-14);
+  font-size: var(--font-size-16);
   line-height: 1.5;
   color: var(--text-on-accent-primary);
+  letter-spacing: 0.015em;
 }
 
 .page-header-bento__card-image {
@@ -162,9 +165,9 @@
   width: 100%;
   font-family: var(--numeral-family);
   font-weight: var(--numeral-weight);
-  font-size: var(--font-size-48);
+  font-size: var(--font-size-50);
   line-height: 1;
-  letter-spacing: -0.48px;
+  letter-spacing: 0;
 }
 
 .page-header-bento__numeral-label {
@@ -172,6 +175,7 @@
   width: 100%;
   font-family: var(--ui-sans-family);
   font-weight: var(--ui-sans-weight);
-  font-size: var(--font-size-14);
+  font-size: var(--font-size-16);
   line-height: 1.5;
+  letter-spacing: 0.015em;
 }

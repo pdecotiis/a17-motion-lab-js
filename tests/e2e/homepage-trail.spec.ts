@@ -253,7 +253,7 @@ test.describe('Homepage trail', () => {
     expect(await page.locator('[data-slab="pattern3"]').evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(245, 244, 242)');   // the white card is always white
   });
 
-  test('page version v20 (trail v9): the homepage waits, hidden, while the white panel comes up; once it fills the window the page goes back to the top and the homepage comes in', async ({ page }) => {
+  test('page version v20 (trail v9): the homepage waits, hidden, while the white panel comes up on its margins, stops 32px from every edge and snaps to the window; then the page goes back to the top and the homepage comes in', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/?view=page&page=homepage&pv=v20&preview=1');
     await expect(page.locator('.homepage-trail[data-trail-panel]')).toHaveCount(1, { timeout: 15000 });
@@ -265,16 +265,30 @@ test.describe('Homepage trail', () => {
     expect(await sheet()).toEqual([32, 788, 1376]);   // it peeks along the bottom, 32px from the sides
     expect(await page.locator('[data-slab="page"]').evaluate(el => getComputedStyle(el).borderBottomLeftRadius)).toBe('0px');   // square at the bottom
     const scrollTo = (y: number) => page.locator('.lab-page-viewport').evaluate((el, y) => { el.scrollTop = y; }, y);
-    await scrollTo(394);   // half way: half its margins
-    await expect.poll(sheet).toEqual([16, 394, 1408]);   // it rises with the page and widens with it
+    await scrollTo(394);   // half way: it rises with the page, still 32px from the sides
+    await expect.poll(sheet).toEqual([32, 394, 1376]);
     expect(await held()).toBeGreaterThan(4);
-    await scrollTo(900);   // it fills the window: the homepage is let in, from the top
-    await expect.poll(held).toBe(0);
+    await scrollTo(900);   // at the top: it stops 32px from every edge, its corners round, and holds a beat
+    await expect.poll(() => page.locator('[data-slab="page"]').evaluate(el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).concat(getComputedStyle(el).borderBottomLeftRadius === '24px' ? 1 : 0); })).toEqual([32, 32, 1376, 836, 1]);
+    expect(await held()).toBeGreaterThan(4);
+    await expect.poll(held).toBe(0);   // then it snaps to the whole window and the homepage is let in, from the top
     // the rest of the fling does not carry the page down: it is held at the top while the homepage comes in
     await page.mouse.move(720, 450);
     for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 300); await page.waitForTimeout(60); }
     expect(await page.locator('.lab-page-viewport').evaluate(el => el.scrollTop)).toBe(0);
     await expect.poll(() => page.locator('.lab-page-item[data-component-id="header"]').evaluate(el => getComputedStyle(el).visibility)).toBe('visible');
+  });
+
+  test('v20: a click on the peeking panel brings it up as the scroll does: it lands 32px from every edge, then snaps and the homepage comes in', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/?view=page&page=homepage&pv=v20&preview=1');
+    await expect(page.locator('.homepage-trail[data-trail-panel]')).toHaveCount(1, { timeout: 15000 });
+    await page.waitForTimeout(3900);
+    const sheet = page.locator('[data-slab="page"]');
+    await expect.poll(() => sheet.evaluate(el => Math.round(el.getBoundingClientRect().top))).toBe(788);   // peeking
+    await page.mouse.click(720, 860);
+    await expect.poll(() => sheet.evaluate(el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })).toEqual([32, 32, 1376, 836]);
+    await expect.poll(() => page.locator('.lab-page-item--held').count()).toBe(0);
   });
 
   test('page version v19 (trail v10): the logo, then the headline, then the three focus areas fill the window one after another; no trail; the scroll forms the slides', async ({ page }) => {
@@ -348,6 +362,8 @@ test.describe('Homepage trail', () => {
     const box = (await trading.boundingBox())!;
     await page.mouse.click(box.x + box.width / 2, Math.min(890, box.y + 40));
     await expect.poll(() => trading.evaluate(el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); }), { timeout: 6000 }).toEqual([720, 32, 688, 836]);   // Trading's slide
+    await expect.poll(() => opacityOf(page, '[data-slab="trading"] .homepage-trail__slab-title')).toBe(1);   // its title and text are in
+    expect(await opacityOf(page, '[data-slab="trading"] .homepage-trail__slab-body')).toBe(1);
   });
 
   test('v19: a card of the first bento, clicked, glides the page to its slide', async ({ page }) => {

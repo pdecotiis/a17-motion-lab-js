@@ -26,7 +26,7 @@
 .card-routing-morph__card--yellow { background: var(--background-accent-1); color: var(--text-on-accent-1); }
 .card-routing-morph__card--indigo { background: var(--background-accent-3); color: var(--text-on-accent-3); }
 .card-routing-morph__route { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: var(--size-24); box-sizing: border-box; }
-.card-routing-morph__title { margin: 0; font-family: var(--heading-family); font-weight: var(--heading-weight); font-size: var(--font-size-28); line-height: 1.3; color: inherit; }   /* heading 4 (lg-xl, the 1440 frames): 28px, 130% */
+.card-routing-morph__title { margin: 0; font-family: var(--heading-family); font-weight: var(--heading-weight); font-size: var(--font-size-30); line-height: 1.3; color: inherit; }   /* heading 4 (lg-xl, the 1440 frames): 28px, 130% */
 .card-routing-morph__arrow { display: block; flex: none; align-self: flex-start; width: 24px; height: 24px; }
 
 /* the bar under the stage: the pagination arrows and the play / pause button at the left, the black pill of bullets at the right, floating at the bottom of the window like the shuffle button */

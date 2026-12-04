@@ -63,9 +63,9 @@
   transform: translate(-50%, -50%);
   font-family: var(--heading-family);
   font-weight: var(--heading-weight);
-  font-size: var(--font-size-48);
+  font-size: var(--font-size-50);
   line-height: 1.3;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   text-align: center;
   color: var(--background-default);
   pointer-events: none;
@@ -124,7 +124,7 @@
   margin: 0;
   font-family: var(--heading-family);
   font-weight: var(--heading-weight);
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.3;
 }
 
@@ -248,9 +248,9 @@
 }
 
 /* the peeking or full-screen cards' small title: 24px in from the card's edges (more specific than the slides' 48px above) */
-.homepage-trail__slab .homepage-trail__slab-small { top: 24px; left: 24px; right: 24px; font-size: 20px; line-height: 1.4; }
-.homepage-trail__slab-title { top: 48px; font-size: var(--font-size-48); line-height: 1.3; opacity: 0; }   /* (both set by the trail as the slide arrives) */
-.homepage-trail__slab-body { bottom: 48px; font-size: 24px; line-height: 1.4; opacity: 0; }
+.homepage-trail__slab .homepage-trail__slab-small { top: 24px; left: 24px; right: 24px; font-size: 22px; line-height: 1.4; }
+.homepage-trail__slab-title { top: 48px; font-size: var(--font-size-50); line-height: 1.3; opacity: 0; }   /* (both set by the trail as the slide arrives) */
+.homepage-trail__slab-body { bottom: 48px; font-size: 26px; line-height: 1.4; opacity: 0; }
 
 /* The logo and the headline hold to the window while the scene plays (--trail-hold, the scroll so far, set by the trail); the headline drifts up a little as the
    layer comes (--trail-lift) and dims (--trail-dim) */
@@ -334,7 +334,15 @@
 /* the white panel: placed and sized by the trail as the page scrolls */
 .homepage-trail[data-trail-panel] .homepage-trail__panel { position: absolute; z-index: 2; inset: 0; display: block; overflow: hidden; pointer-events: none; }
 .homepage-trail[data-trail-panel] .homepage-trail__slab { display: none; }
-.homepage-trail[data-trail-panel] .homepage-trail__page { inset: auto; opacity: 1; }
+/* the white panel takes a click until it has landed (the trail glides the page so it comes up as with the scroll) */
+.homepage-trail[data-trail-panel]:not([data-trail-released]) .homepage-trail__page { pointer-events: auto; cursor: pointer; }
+/* the white panel: the page's colour with its dot pattern (as the last card's, the light dot field's), so it is the page from the moment it peeks in */
+.homepage-trail[data-trail-panel] .homepage-trail__page {
+  inset: auto;
+  opacity: 1;
+  background-image: radial-gradient(circle, rgba(20, 20, 20, 0.14) 1.1px, transparent 1.5px);
+  background-size: 12px 12px;
+}
 /* the headline and the logo lift (--trail-lift) and fade (--trail-dim) as the panel comes; placed with translate, so the opening's presets can move them with transform */
 .homepage-trail[data-trail-panel] .homepage-trail__headline {
   transform: none;

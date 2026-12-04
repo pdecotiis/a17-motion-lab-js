@@ -60,6 +60,25 @@ describe('naming and variables', () => {
       rmSync(root, { recursive: true, force: true });
     }
   });
+
+  it('a variable font named for the family covers every weight, in one @font-face; weights stay numbers', () => {
+    expect(cssVarValue('body/weight-strong', '650')).toBe('650');
+    expect(cssVarValue('body/weight', '450')).toBe('450');
+    const root = mkdtempSync(join(tmpdir(), 'ml-fonts-vf-'));
+    try {
+      mkdirSync(join(root, 'fonts'));
+      writeFileSync(join(root, 'fonts/AcmeCollectionVF.otf'), '');
+      writeFileSync(join(root, 'fonts/AcmeCollectionVF.woff2'), '');   // (the web format is preferred)
+      const vars = { 'a/family': 'Acme Collection VF', 'a/weight': '450', 'b/family': 'Acme Collection VF', 'b/weight': '650' };
+      const { css, missing } = buildFontsCss(root, vars);
+      expect(missing).toEqual([]);
+      expect(css.match(/@font-face/g)).toHaveLength(1);
+      expect(css).toContain('font-weight: 1 1000;');
+      expect(css).toContain('url("../fonts/AcmeCollectionVF.woff2")');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('import', () => {

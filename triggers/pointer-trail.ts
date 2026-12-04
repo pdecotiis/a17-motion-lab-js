@@ -45,8 +45,8 @@ import { PRESETS } from '../lab/lib/entrance-presets.js';
 // `releaseFrom` (with `holdPage`): the moment of the page's own opening that the hand-over stands for (homepage v16's sections come in together at 1020ms), so
 // the sections come in at once from there. `scramble: false`: the headline's lines, marked to scramble in the markup, come in with their real letters. `accentEnd: true` (with `scroll`): the last card (the white card) is an accent pattern of Technology's theme (drawn live), which keeps its pattern as it grows to
 // fill the window; once it fills it, it fades out into what follows (the homepage, with `holdPage`). `cardZoom: true` (with `scroll`): in the slides (once the
-// page has scrolled), a click on a focus area's card zooms it to fill the window, as the last card does, holds its colour for a beat (HOLD.card), then fades to
-// the white page with its dot pattern (the page's transition from a card, shown); the page then holds there (a replay starts it again). `cardScroll: true`
+// page has scrolled), a click on a focus area's card zooms it to fill the window less its margins (32px all round), holds a beat (HOLD.card), then snaps to the
+// whole window, its corners square, as it turns to the white page with its dot pattern (the page's transition from a card, shown); the page then holds there (a replay starts it again). `cardScroll: true`
 // (with `scroll`): before the page has scrolled, a click on one of the peeking cards glides the page to that card's slide, so the cards move into the bento
 // as the scroll does it. `headline: false`: no headline (the component's CSS hides it). `cardTitles: true`: the bento's first cards are the homepage bento's cards, their title at heading 6 (22px) with the arrow at the bottom (the slides' titles stay large).
 // With `introSweep: true` the trail draws a circle by itself as the page opens, just before the headline (INTRO_SWEEP), and again on a replay.
@@ -115,13 +115,13 @@ const SAME_SHOT: Record<string, string> = { 'bento-photo-3': 'feature-photo-1', 
 const shotOf = (src: string): string => { const name = /([\w-]+)\.\w+(?:\?.*)?$/.exec(src)?.[1] ?? src; return SAME_SHOT[name] ?? name; };
 const shuffled = <T,>(list: T[]): T[] => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j]!, a[i]!]; } return a; };
 // `panel`: hidden at first, the white panel peeks in from below the window `peekAt` ms in (once the headline and the logo are in), rising `peek` px over
-// `peekMs` (easing out); `margin` px from the sides, its top corners rounded (`radius`), its bottom ones square. As the page scrolls it rises with it and its
-// margins and corners go in a straight line with the scroll, so it fills the window's width and height at the same moment; the headline and logo lift at `lift`
-// of the page's speed and are gone after `dim` px; once full the panel lets the page in, then fades (`fade` ms) to the dot field gone light
-const PANEL = { peek: 112, peekAt: 2900, peekMs: 560, margin: 32, radius: 24, lift: 0.7, dim: 190, fade: 600, replay: 4000, settle: 2000 };
+// `peekMs` (easing out); `margin` px from the sides, its top corners rounded (`radius`), its bottom ones square. As the page scrolls it rises with it, `margin`
+// from the sides, and over the last `land` px stops `margin` from every edge (see arrive); the headline and logo move up `lift` px at most as they fade, gone
+// after `dim` px; once full the panel lets the page in, then fades (`fade` ms) to the dot field gone light
+const PANEL = { peek: 112, peekAt: 2900, peekMs: 560, margin: 32, radius: 24, lift: 16, dim: 190, fade: 600, replay: 4000, settle: 2000, land: 160 };
 // settle: ms the page is held at the top once it is let in (no scrolling), while the homepage comes in
-// how long a card that has filled the window holds before what follows: a clicked card (`cardZoom`) before the white page, the last card before the homepage
-const HOLD = { card: 500, end: 600 };
+// how long a card holds before what follows: a clicked card (`cardZoom`) or the last card (`over`) framed by its margins before it fills the window; the white panel (`panel`) the same
+const HOLD = { card: 250, panel: 500 };   // (card: a clicked card at the window less its margins; panel: v20's white panel at the same)
 const INTRO_SWEEP = { at: 1200, duration: 650, radius: 0.3, replay: 4000 };
 // `shapes`: each tile takes one of these in turn (a tile's shape, as a multiple of its height in the stylesheet: about the same area each), so the trail mixes them
 const SHAPES = [{ w: 0.75, h: 1 }, { w: 1.15, h: 0.86 }, { w: 0.87, h: 0.87 }, { w: 0.75, h: 1 }, { w: 0.87, h: 0.87 }, { w: 1.15, h: 0.86 }];   // portrait (3:4), landscape (4:3), square
@@ -800,9 +800,12 @@ const trigger: ProjectTrigger = {
       if (accentEnd && endImg) Object.assign(endImg.style, { width: '100%', height: '100%', left: '0', top: '0', opacity: '1' });
       if (d > 0 && endCell) {
         const at = techCells[techOrder.indexOf(endCell)]!, from = { x: at.open.x, y: at.y, w: at.open.w, h: half }, ease = d * d * (3 - 2 * d);
-        place(endCell, lerp(from.x, 0, ease), lerp(from.y, 0, ease), lerp(from.w, W, ease), lerp(from.h, viewH, ease));
+        // `over`: it grows to the window less its margins (32px all round), its corners kept, as a clicked card does; handOff then snaps it to the window.
+        // Alone (the component view) it grows to the whole window, its corners going square, and fades into the field
+        const m = over ? SCROLL.inset : 0;
+        place(endCell, lerp(from.x, m, ease), lerp(from.y, m, ease), lerp(from.w, W - 2 * m, ease), lerp(from.h, viewH - 2 * m, ease));
         endCell.style.zIndex = '1';
-        endCell.style.borderRadius = px(24 * (1 - ease));
+        endCell.style.borderRadius = px(over ? 24 : 24 * (1 - ease));
         if (endImg) Object.assign(endImg.style, { width: '100%', height: '100%', left: '0', top: '0' });   // the pattern fills it as it grows
         // under it the other cells go
         for (const el of [slabs.tech, slabs.photo3, slabs.photo4, slabs.trading]) if (el && d >= 1) el.style.visibility = 'hidden';
@@ -819,7 +822,7 @@ const trigger: ProjectTrigger = {
     let unlockTimer = 0, releaseTimer = 0, unlockNow = (): void => {}, wasOnPage = false;
     // `cardZoom`: a click on a focus area's card in the slides zooms it to fill the window (its words go first, 280ms), while the dark dot field around it turns
     // to the light one (the white page with its dot pattern), then it fades out into it (450ms). The page holds there: no more scrolling, the scene stays (a replay starts it again).
-    let navigated = false, stopZoomLock = (): void => {};
+    let navigated = false, zoomTimer = 0, stopZoomLock = (): void => {};
     const zoomFrom = (card: HTMLElement): void => {
       if (navigated || released || !scrolledAway || card.style.visibility === 'hidden' || card.offsetWidth < 40) return;
       navigated = true; pointer = null;
@@ -834,39 +837,42 @@ const trigger: ProjectTrigger = {
       stopZoomLock = () => { scrollerEl.style.overflowY = overflow === 'hidden' ? '' : overflow; scrollerEl.removeEventListener('wheel', stop); scrollerEl.removeEventListener('touchmove', stop); stopZoomLock = () => {}; };
       const rate = ctx.playbackRate(), ms = (msOf('duration.280', ctx.raw) || 280) / rate, easing = easingOf('easing.expressive-standard', ctx.raw);
       const panelEl = card.offsetParent as HTMLElement | null, W = panelEl?.offsetWidth ?? card.offsetWidth;
-      // the words go first, quickly; the card comes to the front and grows from where it is to the whole window, its corners going square
+      // the words go first, quickly; the card comes to the front and grows from where it is to the window less its margins (32px all round), its corners as
+      // they are; it holds a beat (HOLD.card); then, snappily (250ms), it fills the window edge to edge in its colour, its corners going square; once it fills
+      // it, the dot field turns light under it and it fades into the white page (400ms)
       for (const el of card.querySelectorAll<HTMLElement>('p, .homepage-trail__slab-circle')) el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 150 / rate, fill: 'forwards' });
       card.style.zIndex = '3';
       const face = card.querySelector<HTMLElement>('.homepage-trail__slab-face');
-      const radius = (el: HTMLElement | null): void => { el?.animate([{ borderRadius: getComputedStyle(el).borderRadius }, { borderRadius: '0px' }], { duration: ms, easing, fill: 'forwards' }); };
-      radius(card); radius(face);
-      const grow = card.animate([
+      const m = SCROLL.inset;
+      const framed = card.animate([
         { left: card.style.left, top: card.style.top, width: card.style.width, height: card.style.height },
-        { left: '0px', top: '0px', width: px(W), height: px(viewH) },
+        { left: px(m), top: px(m), width: px(W - 2 * m), height: px(viewH - 2 * m) },
       ], { duration: ms, easing, fill: 'forwards' });
-      // the dark dot field turns to the light one as the card grows, so the window round it is already the white page when the card fills it
-      if (lightsEl) {
-        const begin = performance.now(), from = Number(lightsAnim?.currentTime ?? 0) / 1000;
-        const turn = (now: number): void => {
-          if (!navigated) return;
-          const t = Math.min(1, (now - begin) / ms), eased = t * t * (3 - 2 * t);
-          setLights(from + (1 - from) * eased);
-          if (t < 1) requestAnimationFrame(turn);
-        };
-        requestAnimationFrame(turn);
-      }
-      void grow.finished.then(() => {
+      void framed.finished.then(() => {
         if (!navigated) return;
-        // full: under it the other cards go, and it fades into the white page
-        for (const el of Object.values(slabs)) if (el && el !== card) el.style.visibility = 'hidden';
-        setLights(1);
-        card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450 / rate, delay: HOLD.card / rate, easing: 'ease-out', fill: 'forwards' });   // (its colour held a beat)
+        for (const el of Object.values(slabs)) if (el && el !== card) el.style.visibility = 'hidden';   // (round it, the dark dot field)
+        zoomTimer = window.setTimeout(() => {
+          if (!navigated || !root.isConnected) return;
+          const snap = (msOf('duration.250', ctx.raw) || 250) / rate, snapEasing = easingOf('easing.productive-standard', ctx.raw);
+          for (const el of [card, face]) el?.animate([{ borderRadius: getComputedStyle(el).borderRadius }, { borderRadius: '0px' }], { duration: snap, easing: snapEasing, fill: 'forwards' });
+          // it fills the window in its colour; then, the window all card, the dot field turns light under it (unseen) and the card fades into the white page
+          const full = card.animate([
+            { left: px(m), top: px(m), width: px(W - 2 * m), height: px(viewH - 2 * m) },
+            { left: '0px', top: '0px', width: px(W), height: px(viewH) },
+          ], { duration: snap, easing: snapEasing, fill: 'forwards' });
+          void full.finished.then(() => {
+            if (!navigated) return;
+            setLights(1);
+            card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400 / rate, easing: 'ease-out', fill: 'forwards' });
+          }).catch(() => {});
+        }, HOLD.card / rate);
       }).catch(() => {});
     };
     // `cardScroll`: a peeking card, clicked before the page has scrolled, glides the page to its slide (Machine Learning's once its photo is open, Trading's,
     // Technology's), and the cards move there with the scroll
     const scrollToSlide = (card: HTMLElement): void => {
-      const at = card === slabs.ml ? photoEnd : card === slabs.trading ? bEnd : cEnd;
+      // (past the slide's end by its text's fade in, SCROLL.textIn, so its title and text are in; still well before the next move, SCROLL.rest)
+      const at = (card === slabs.ml ? photoEnd : card === slabs.trading ? bEnd : cEnd) + SCROLL.textIn + 10;
       const zoom = root.getBoundingClientRect().width / (root.offsetWidth || 1) || 1;
       const behavior: ScrollBehavior = ctx.reducedMotion() ? 'auto' : 'smooth';
       if (over) { (scroller === window ? window : scroller as HTMLElement).scrollTo({ top: at * zoom, behavior }); return; }
@@ -885,7 +891,8 @@ const trigger: ProjectTrigger = {
       root.setAttribute('data-trail-released', '');
       const endCell = slabs.pattern3;
       for (const el of Object.values(slabs)) if (el && el !== endCell) el.style.visibility = 'hidden';
-      if (endCell) Object.assign(endCell.style, { left: '0px', top: '0px', width: '100%', height: '100%', borderRadius: '0px', zIndex: '1', opacity: '1' });
+      const m = SCROLL.inset, W = (endCell?.offsetParent as HTMLElement | null)?.offsetWidth ?? root.offsetWidth;
+      if (endCell) Object.assign(endCell.style, { left: px(m), top: px(m), width: px(W - 2 * m), height: px(viewH - 2 * m), borderRadius: '24px', zIndex: '1', opacity: '1' });
       const scrollerEl = scroller === window ? document.scrollingElement as HTMLElement : scroller as HTMLElement;
       gridEl()?.style.removeProperty('min-height');
       scrollerEl.scrollTop = 0;
@@ -899,14 +906,27 @@ const trigger: ProjectTrigger = {
       unlockNow = unlock;
       unlockTimer = window.setTimeout(unlock, PANEL.settle / ctx.playbackRate());
       const rate = ctx.playbackRate();
-      // the field goes light under the full card (unseen); the card holds its colour and pattern a beat (HOLD.end), then the homepage comes in as it fades out
-      setLights(0);
-      if (lightsAnim) { lightsAnim.playbackRate = (1000 / 150) * rate; lightsAnim.play(); }
+      // as a clicked card: framed by its margins it holds a beat (HOLD.card), then snaps (250ms) to the whole window, its corners square, keeping its colour and
+      // pattern; then the field turns light under it (unseen) and, once that has been drawn, the homepage comes in as the card fades out
       releaseTimer = window.setTimeout(() => {
-        if (!root.isConnected) return;
-        root.dispatchEvent(new CustomEvent('lab:release-page', { bubbles: true, detail: releaseDetail }));
-        endCell?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: PANEL.fade / rate, easing: 'ease-out', fill: 'forwards' });
-      }, HOLD.end / rate);
+        if (!root.isConnected || !endCell) return;
+        const snap = (msOf('duration.250', ctx.raw) || 250) / rate, snapEasing = easingOf('easing.productive-standard', ctx.raw);
+        const full = endCell.animate([
+          { left: px(m), top: px(m), width: px(W - 2 * m), height: px(viewH - 2 * m), borderRadius: '24px' },
+          { left: '0px', top: '0px', width: px(W), height: px(viewH), borderRadius: '0px' },
+        ], { duration: snap, easing: snapEasing, fill: 'forwards' });
+        void full.finished.then(() => {
+          if (!root.isConnected) return;
+          Object.assign(endCell.style, { left: '0px', top: '0px', width: px(W), height: px(viewH), borderRadius: '0px' });
+          full.cancel();
+          setLights(1);
+          requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (!root.isConnected) return;
+            root.dispatchEvent(new CustomEvent('lab:release-page', { bubbles: true, detail: releaseDetail }));
+            endCell.animate([{ opacity: 1 }, { opacity: 0 }], { duration: PANEL.fade / rate, easing: 'ease-out', fill: 'forwards' });
+          })));
+        }).catch(() => {});
+      }, HOLD.card / rate);
     };
     // the scene is placed as the page scrolls, in the scroll event itself (a browser sends one a frame, before the frame's animation callbacks), so
     // whatever draws over the cards in that frame (the live accent patterns) sees them where they are, not where they were a frame ago
@@ -998,9 +1018,12 @@ const trigger: ProjectTrigger = {
         unlockNow = unlock;
         root.dispatchEvent(new CustomEvent('lab:release-page', { bubbles: true, detail: releaseDetail }));
         const rate = ctx.playbackRate();
-        // the field goes light first, under the full panel (unseen), then the panel fades into it: white to white with the dots coming through
-        lights?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150 / rate, fill: 'forwards' });
-        sheet?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: PANEL.fade / rate, easing: 'ease-out', fill: 'forwards' });   // (at once: the homepage comes in as it goes)
+        // the field turns light at once, under the full panel (unseen), and the panel only starts to fade once the field has been drawn light (a few frames),
+        // so nothing dark ever shows through it: white to white with the dots coming through
+        lights?.getAnimations().forEach(an => an.cancel());
+        lights?.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'forwards' });
+        const fadeSheet = (): void => { if (root.isConnected) sheet?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: PANEL.fade / rate, easing: 'ease-out', fill: 'forwards' }); };
+        requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(fadeSheet)));
       };
       // the peek: 0 (below the window) to 1 (its top `peek` above the bottom), played once the headline and the logo are in, and again on a replay
       let peekT = 0, peekTimer = 0, peekFrame = 0, peekedAt = -Infinity, unlockTimer = 0, unlockNow = (): void => {};
@@ -1020,27 +1043,57 @@ const trigger: ProjectTrigger = {
         }, ctx.reducedMotion() ? 0 : PANEL.peekAt / ctx.playbackRate());
       };
       const stopPeekReset = ctx.onReset(() => { if (performance.now() - peekedAt >= PANEL.replay) startPeek(); });
+      // it comes up with the page, PANEL.margin from the sides all the way, its bottom on the window's bottom edge (square corners there); over the last
+      // PANEL.land px its bottom lifts to PANEL.margin above the edge and its bottom corners round, so it stops PANEL.margin from every edge, a card. It holds
+      // there a beat (HOLD.panel, the page held still), then snaps (250ms) to the whole window, its corners square, and the homepage comes in (release)
+      let arrived = false, arriveTimer = 0, stopArriveLock = (): void => {};
+      const arrive = (): void => {
+        arrived = true; pointer = null;
+        const overflow = scrollerEl.style.overflowY;
+        scrollerEl.style.overflowY = 'hidden';
+        const stop = (e: Event): void => { if (!root.isConnected) { stopArriveLock(); return; } e.preventDefault(); };
+        scrollerEl.addEventListener('wheel', stop, { passive: false });
+        scrollerEl.addEventListener('touchmove', stop, { passive: false });
+        stopArriveLock = () => { scrollerEl.removeEventListener('wheel', stop); scrollerEl.removeEventListener('touchmove', stop); if (!root.isConnected) return; scrollerEl.style.overflowY = overflow === 'hidden' ? '' : overflow; stopArriveLock = () => {}; };
+        const rate = ctx.playbackRate(), W = root.offsetWidth, m = PANEL.margin;
+        arriveTimer = window.setTimeout(() => {
+          if (!root.isConnected || !sheet) return;
+          const snap = (msOf('duration.250', ctx.raw) || 250) / rate, snapEasing = easingOf('easing.productive-standard', ctx.raw);
+          const grow = sheet.animate([
+            { left: px(m), top: px(m), width: px(W - 2 * m), height: px(viewH - 2 * m), borderRadius: px(PANEL.radius) },
+            { left: '0px', top: '0px', width: px(W), height: px(viewH), borderRadius: '0px' },
+          ], { duration: snap, easing: snapEasing, fill: 'forwards' });
+          void grow.finished.then(() => { if (!root.isConnected) return; Object.assign(sheet.style, { left: '0px', top: '0px', width: px(W), height: px(viewH), borderRadius: '0px' }); grow.cancel(); stopArriveLock(); release(); }).catch(() => {});
+        }, HOLD.panel / rate);
+      };
       function layout(): void {
         panelFrame = 0;
-        if (released || !sheet || !root.isConnected) return;   // (a trail whose section has left the page, after a replay, does nothing)
+        if (released || arrived || !sheet || !root.isConnected) return;   // (a trail whose section has left the page, after a replay, does nothing)
         fit(); holdPanelLength();
         const zoom = root.getBoundingClientRect().width / (root.offsetWidth || 1) || 1;
-        const scrolled = Math.max(0, scrollerEl.scrollTop / zoom), W = root.offsetWidth;
-        // its top: below the window until it peeks, then up with the page; its margins and top corners go with the scroll, from where it peeks to the top
-        const rest = viewH - PANEL.peek, top = Math.max(0, viewH - PANEL.peek * peekT - scrolled), m = PANEL.margin * Math.max(0, 1 - scrolled / rest), r = PANEL.radius * m / PANEL.margin;
-        Object.assign(sheet.style, { left: px(m), top: px(top), width: px(W - 2 * m), height: px(viewH - top), borderRadius: `${px(r)} ${px(r)} 0 0` });
-        root.style.setProperty('--trail-lift', px(scrolled * PANEL.lift));
+        const scrolled = Math.max(0, scrollerEl.scrollTop / zoom), W = root.offsetWidth, m = PANEL.margin;
+        const top = Math.max(m, viewH - PANEL.peek * peekT - scrolled);
+        const landing = Math.min(1, Math.max(0, 1 - (top - m) / PANEL.land)), bottom = m * landing, rb = PANEL.radius * landing;
+        Object.assign(sheet.style, { left: px(m), top: px(top), width: px(W - 2 * m), height: px(viewH - top - bottom), borderRadius: `${px(PANEL.radius)} ${px(PANEL.radius)} ${px(rb)} ${px(rb)}` });
+        root.style.setProperty('--trail-lift', px(PANEL.lift * Math.min(1, scrolled / PANEL.dim)));   // (up PANEL.lift px at most, as they fade)
         root.style.setProperty('--trail-dim', String(Math.max(0, 1 - scrolled / PANEL.dim)));
         scrolledAway = scrolled > SCROLL.off;
         if (scrolledAway) pointer = null;
-        if (top <= 0 && peekT >= 1) release();
+        if (top <= m && peekT >= 1) arrive();
       }
       const onPanelScroll = (): void => { if (!panelFrame) panelFrame = requestAnimationFrame(layout); };
+      // a click on the panel glides the page to where it lands, so it comes up exactly as it does with the scroll (and then holds, snaps and lets the page in)
+      const onPanelClick = (): void => {
+        if (arrived || released || peekT < 1) return;
+        const zoom = root.getBoundingClientRect().width / (root.offsetWidth || 1) || 1;
+        scrollerEl.scrollTo({ top: (viewH - PANEL.peek - PANEL.margin + 2) * zoom, behavior: ctx.reducedMotion() ? 'auto' : 'smooth' });
+      };
+      sheet?.addEventListener('click', onPanelClick);
       scrollerEl.addEventListener('scroll', onPanelScroll, { passive: true });
       relayout = onPanelScroll;
       window.addEventListener('resize', fit);
       startPeek();
-      stopPanel = () => { panelGrid()?.style.removeProperty('min-height'); window.clearTimeout(unlockTimer); unlockNow(); stopPeekReset(); window.clearTimeout(peekTimer); cancelAnimationFrame(peekFrame); scrollerEl.removeEventListener('scroll', onPanelScroll); window.removeEventListener('resize', fit); cancelAnimationFrame(panelFrame); root.removeAttribute('data-trail-panel'); root.removeAttribute('data-trail-released'); sheet?.getAnimations().forEach(an => an.cancel()); };
+      stopPanel = () => { sheet?.removeEventListener('click', onPanelClick); window.clearTimeout(arriveTimer); stopArriveLock(); arrived = false; panelGrid()?.style.removeProperty('min-height'); window.clearTimeout(unlockTimer); unlockNow(); stopPeekReset(); window.clearTimeout(peekTimer); cancelAnimationFrame(peekFrame); scrollerEl.removeEventListener('scroll', onPanelScroll); window.removeEventListener('resize', fit); cancelAnimationFrame(panelFrame); root.removeAttribute('data-trail-panel'); root.removeAttribute('data-trail-released'); sheet?.getAnimations().forEach(an => an.cancel()); };
     }
 
     // back to the start: nothing docked or held
@@ -1093,7 +1146,7 @@ const trigger: ProjectTrigger = {
       root.removeAttribute('data-trail-bloom');
       root.style.removeProperty('height');
       if (scroll) { scroller.removeEventListener('scroll', onScroll); cancelAnimationFrame(scrollFrame); for (const v of ['--trail-lift', '--trail-dim']) root.style.removeProperty(v); }
-      zoomOff.forEach(off => off()); stopZoomLock(); navigated = false; root.removeAttribute('data-trail-navigated');
+      zoomOff.forEach(off => off()); stopZoomLock(); window.clearTimeout(zoomTimer); navigated = false; root.removeAttribute('data-trail-navigated');
       for (const el of zoomCards) { el.getAnimations({ subtree: true }).forEach(an => an.cancel()); el.style.removeProperty('z-index'); }
       if (over) { window.clearTimeout(unlockTimer); window.clearTimeout(releaseTimer); unlockNow(); window.removeEventListener('resize', fitGrid); gridEl()?.style.removeProperty('min-height'); slabs.pattern3?.getAnimations().forEach(an => an.cancel()); lightsAnim?.cancel(); root.removeAttribute('data-trail-over'); root.removeAttribute('data-trail-released'); }
 

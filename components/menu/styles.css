@@ -44,11 +44,12 @@
   border-radius: 12px;
   font-family: var(--ui-sans-family);
   font-weight: var(--ui-sans-weight);
-  font-size: var(--font-size-16);
+  font-size: var(--font-size-18);
   line-height: 1.5;
   color: var(--text-default);
   text-decoration: none;
   white-space: nowrap;
+  letter-spacing: 0.015em;
 }
 .menu__item--parent { padding: var(--size-8) var(--size-16); }
 .menu__item--child { padding: 0 var(--size-16) 0 var(--size-32); overflow: hidden; }
@@ -76,10 +77,12 @@
   padding: 0 var(--size-16) 0 var(--size-32);
   font-family: var(--label-family);
   font-weight: var(--label-weight);
-  font-size: var(--font-size-14);
+  font-size: var(--font-size-16);
   line-height: 1.5;
   color: var(--text-secondary);
   white-space: nowrap;
+  font-variation-settings: "MONO" 100;
+  letter-spacing: 0.015em;
 }
 
 .menu__actions { display: flex; align-items: center; justify-content: space-between; width: 100%; }

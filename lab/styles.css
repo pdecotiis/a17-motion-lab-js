@@ -124,6 +124,9 @@ html, body {
   color: var(--color-text);
   font: var(--type-ui-2);
 }
+/* What is previewed (a component's root and everything in it) is drawn with the browser's own text smoothing, not the lab's thinner antialiased text, so
+   its type has the weight it has in Figma (dark text on a light ground most of all) */
+[data-motion-target] { -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; }
 
 #app {
   display: flex;

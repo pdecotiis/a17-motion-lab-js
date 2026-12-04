@@ -54,19 +54,21 @@
   margin: 0;
   font-family: var(--label-family);
   font-weight: var(--label-weight);
-  font-size: var(--font-size-14);
+  font-size: var(--font-size-16);
   line-height: 1.5;
   color: var(--text-secondary);
   white-space: nowrap;
+  font-variation-settings: "MONO" 100;
+  letter-spacing: 0.015em;
 }
 
 .page-header__title {
   margin: 0;
   font-family: var(--heading-family);
   font-weight: var(--heading-weight);
-  font-size: var(--font-size-48);
+  font-size: var(--font-size-50);
   line-height: 1.3;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   color: var(--text-default);
 }
 
@@ -74,9 +76,10 @@
   margin: 0;
   font-family: var(--body-family);
   font-weight: var(--body-weight);
-  font-size: var(--font-size-16);
+  font-size: var(--font-size-18);
   line-height: 1.5;
   color: var(--text-default);
+  letter-spacing: 0.015em;
 }
 
 .page-header__media {
@@ -112,7 +115,9 @@
   padding-top: var(--size-12);
   font-family: var(--caption-family);
   font-weight: var(--caption-weight);
-  font-size: var(--font-size-12);
+  font-size: var(--font-size-14);
   line-height: 1.5;
   color: var(--text-secondary);
+  font-variation-settings: "MONO" 100;
+  letter-spacing: 0.015em;
 }

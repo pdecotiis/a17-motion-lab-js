@@ -17,7 +17,7 @@ import { v1 } from './v1.js';
 // large title and text come in once its card has arrived and go as the next move starts; the cards have 48px of padding (the peeking cards' titles 24px). At the end the last card, an accent pattern (Technology's
 // theme, drawn live: `accentEnd`), grows to fill the whole window, edge to edge, its pattern unchanged; once it fills it, it fades out into what follows: on a
 // page it holds the page (`holdPage`) and the homepage comes in under it as in v20 (homepage page version v18); alone, the dot field gone light. In the slides,
-// a click on a focus area's card zooms it to fill the window the same way, then it fades to the white page with its dot pattern (`cardZoom`: a page
+// a click on a focus area's card zooms it to fill the window less 32px all round, holds a beat, then snaps to the whole window as it turns to the white page with its dot pattern (`cardZoom`: a page
 // transition from a card, shown; the page holds there until a replay). No trail once the page has scrolled down.
 // On each load the bento's colours, patterns and photos are drawn at random, the colours by the Figma themes: theme 1 for the peeking cards and Machine
 // Learning's slide, theme 2 for Trading's, theme 3 for Technology's (a card keeps its colour all the way, so Trading's and Technology's take a colour their two

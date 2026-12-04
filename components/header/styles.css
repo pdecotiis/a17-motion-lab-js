@@ -39,9 +39,10 @@
   background: var(--background-inverse);
   font-family: var(--ui-sans-family);
   font-weight: var(--ui-sans-weight);
-  font-size: var(--font-size-16);
+  font-size: var(--font-size-18);
   line-height: 1.5;
   color: var(--text-inverse);
   text-decoration: none;
   white-space: nowrap;
+  letter-spacing: 0.015em;
 }

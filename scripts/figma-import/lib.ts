@@ -94,7 +94,7 @@ export function cssVarValue(figmaName: string, value: string): string {
   if (leaf === 'family') {
     return `"${value}", ${/mono/i.test(value) ? MONO_FALLBACK : SANS_FALLBACK}`;
   }
-  if (leaf === 'weight') {
+  if (leaf === 'weight' || leaf.startsWith('weight-')) {   // (weight, weight-strong, weight-em)
     return String(FONT_WEIGHTS[value.toLowerCase().replace(/\s+/g, '')] ?? value);
   }
   // Plain numbers are px, except counts.
@@ -139,13 +139,27 @@ export function fontFacesFromVariables(variables: Record<string, string>): { fam
  */
 export function buildFontsCss(root: string, variables: Record<string, string>): { css: string; missing: string[] } {
   const fontsDir = join(root, 'fonts');
-  const files = existsSync(fontsDir) ? readdirSync(fontsDir).filter(f => /\.(woff2?|otf|ttf)$/i.test(f)) : [];
+  // (when one face comes in several formats, the web format first: woff2, woff, ttf, then otf; a TrueType woff2 also draws heavier than a CFF otf on a Mac)
+  const rank = (f: string): number => ['.woff2', '.woff', '.ttf', '.otf'].indexOf(extname(f).toLowerCase());
+  const files = existsSync(fontsDir) ? readdirSync(fontsDir).filter(f => /\.(woff2?|otf|ttf)$/i.test(f)).sort((a, b) => rank(a) - rank(b)) : [];
   const rules: string[] = [];
   const missing: string[] = [];
+  const variableFaces = new Set<string>();
   for (const { family, weight } of fontFacesFromVariables(variables)) {
     const want = squash(family + weight);
     const file = files.find(f => squash(basename(f, extname(f))) === want);
-    if (!file) { missing.push(`${family} ${weight}`); continue; }
+    if (!file) {
+      // a variable font: one file named for the family alone covers every weight (its weight axis), one @font-face for them all
+      const variableFile = files.find(f => squash(basename(f, extname(f))) === squash(family));
+      if (!variableFile) { missing.push(`${family} ${weight}`); continue; }
+      if (variableFaces.has(family)) continue;
+      variableFaces.add(family);
+      rules.push(
+        `@font-face {\n  font-family: "${family}";\n  font-weight: 1 1000;\n` +
+        `  font-style: normal;\n  font-display: swap;\n  src: url("../fonts/${variableFile}");\n}`,
+      );
+      continue;
+    }
     rules.push(
       `@font-face {\n  font-family: "${family}";\n  font-weight: ${cssVarValue('x/weight', weight)};\n` +
       `  font-style: normal;\n  font-display: swap;\n  src: url("../fonts/${file}");\n}`,

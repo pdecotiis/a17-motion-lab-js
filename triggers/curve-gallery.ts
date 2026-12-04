@@ -376,7 +376,8 @@ const trigger: ProjectTrigger = {
     // the lab cancels every animation in the component when its entrance ends (and on a replay): bring the current part's card in again then (`opening`: wait
     // again on a replay; the end of the version's entrance, before the opening's moment, changes nothing)
     const stopReset = ctx.onReset(() => {
-      if (opening) { if (performance.now() - openScheduled > openAt / ctx.playbackRate() + 400) waitForOpening(); return; }
+      // (a replay is someone pressing Play or R, well after the opening; the end of the version's entrance comes within it, even on a slow machine)
+      if (opening) { if (performance.now() - openScheduled > openAt / ctx.playbackRate() + 2500) waitForOpening(); return; }
       shown = -1; cards.forEach(c => { c.getAnimations().forEach(a => a.cancel()); c.style.opacity = '0'; c.removeAttribute('data-active'); }); showSection(current);
     });
     const update = (): void => {
